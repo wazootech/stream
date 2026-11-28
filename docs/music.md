@@ -48,9 +48,10 @@ The **Music** source is on **Starting Soon** and **Break** only, on audio track 
 about -18 dB. The stream sends track 1. Record tracks 1 and 2 so you can edit with the
 music-free track 2.
 
-Leave audio monitoring **off** for Music (the headphones button in the Audio Mixer). If
-it's on, **Desktop Audio** picks the music up from your headphones and puts it on every
-track, including track 2. You won't hear the music yourself while it's off.
+Leave **Audio Monitoring** unticked for Music in **Advanced Audio Properties** (a button
+under the Audio Mixer). If it's on, **Desktop Audio** picks the music up from your
+headphones and puts it on every track, including track 2. You won't hear the music
+yourself while it's off.
 
 It sits below the **Backdrop** layer on purpose: the MP3s carry cover art, which OBS
 would otherwise draw over the screen.
