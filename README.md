@@ -59,8 +59,9 @@ A **Music** source plays on Starting Soon and Break only, on audio track 1. We u
 free StreamBeats album (see [`docs/music.md`](docs/music.md)).
 `npm run session -- music "Artist - Title"` shows a label on screen.
 
-The mic chain is noise suppression, a compressor, and a limiter. Desktop audio sits
-below the mic.
+The mic chain is noise suppression, a +6 dB gain, a compressor, and a limiter. Desktop
+audio starts below the mic. Check levels with a short recording: speech should mostly
+reach the yellow part of the OBS meter.
 
 The game scenes capture a whole second monitor through the **Game Screen** source, so
 everything on that monitor shows. Run games there, and keep private windows off it.
