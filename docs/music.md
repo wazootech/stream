@@ -44,14 +44,19 @@ The [StreamBeats license](https://streambeats.com/licensing/), read on 2026-11-2
 
 ## How it's routed
 
-The **Music** source is on **Starting Soon** and **Break** only, on audio track 1 at 25%
-volume. The stream sends track 1. Record tracks 1 and 2 so you can edit with the
+The **Music** source is on **Starting Soon** and **Break** only, on audio track 1 at
+about -18 dB. The stream sends track 1. Record tracks 1 and 2 so you can edit with the
 music-free track 2.
+
+Leave audio monitoring **off** for Music (the headphones button in the Audio Mixer). If
+it's on, **Desktop Audio** picks the music up from your headphones and puts it on every
+track, including track 2. You won't hear the music yourself while it's off.
 
 It sits below the **Backdrop** layer on purpose: the MP3s carry cover art, which OBS
 would otherwise draw over the screen.
 
 ## Checklist
 
-- [ ] The Music source points at the playlist, and only track 1 is ticked
+- [ ] The Music source points at the playlist, only track 1 is ticked, and monitoring is
+      off
 - [ ] An unlisted test stream shows no copyright claim in YouTube Studio
