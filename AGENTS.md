@@ -25,6 +25,17 @@ OBS scenes, overlays, and session templates for the Wazoo stream. See
 - **Brand strings live in `src/brand.ts`.** The accent color is in
   `overlays/session.css` and the channel copy is in `docs/`. Keep the Wazoo voice plain:
   Ethan from Wazoo, building in public.
+- **Git history is the change log.** Land changes by pull request with a `feat:`,
+  `fix:`, `docs:`, or similar conventional title, and put before and after in the body.
+  There is no changelog file.
+- **Merging doesn't update OBS.** An installed scene collection keeps its old settings
+  after a scene or audio change merges. Run `npm run build` and re-import it, or patch
+  it with OBS closed.
+- **Write down manual settings.** Git can't see changes made by hand in OBS or Windows,
+  such as a mic level. Record the ones the stream depends on in `docs/`, without device
+  IDs or local paths.
+- **Keep captures out of GitHub.** Never attach recordings or screen captures to this
+  repo, its issues, or its pull requests; they can show private windows.
 - **Family rules apply.** See the
   [Wazoo workspace guide](https://github.com/wazootech/workspace/blob/main/AGENTS.md)
   for code-health, supply-chain, and secret-scan standards.
