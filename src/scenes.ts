@@ -2,10 +2,11 @@ import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { BRAND } from "./brand.ts"
 import { audio, micFilters, musicSource } from "./audio.ts"
-import { gameSource } from "./game.ts"
 import { layouts, SIDE } from "./layouts.ts"
 import { abgr, scene, source } from "./obs.ts"
 import type { Json, Place } from "./obs.ts"
+import { screenSources, TASKBAR_PX } from "./screens.ts"
+import type { ScreenCrops } from "./screens.ts"
 
 /** Canvas the layouts are designed for. YouTube wants 16:9. */
 export const CANVAS = { width: 1920, height: 1080 } as const
@@ -20,6 +21,8 @@ export interface SceneOptions {
   /** Absolute path to this repo's `overlays/` directory. */
   overlaysDir: string
   name?: string
+  /** Taskbar pixels to cut from each screen. Defaults to 48 on both. */
+  crops?: Partial<ScreenCrops>
 }
 
 export function buildSceneCollection(options: SceneOptions): SceneCollection {
@@ -45,13 +48,11 @@ export function buildSceneCollection(options: SceneOptions): SceneCollection {
     width: W,
     height: H,
   })
-  const display = source("monitor_capture", "Display", {
-    monitor: 0,
-    method: 0,
-    capture_cursor: true,
+  const { display, game } = screenSources({
+    display: options.crops?.display ?? TASKBAR_PX,
+    game: options.crops?.game ?? TASKBAR_PX,
   })
   const webcam = source("dshow_input", "Webcam", {})
-  const game = gameSource()
   const hud = browser("HUD", page("hud.html", "?layout=strip"), W - SIDE, 270)
   const chat = browser("Chat", page("chat.html"), SIDE, H - 270)
   const chatSmall = browser("Chat Small", page("chat.html"), SIDE, H - 570)

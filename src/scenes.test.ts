@@ -141,3 +141,22 @@ test("chat is on every scene except the focus ones", () => {
     assert.equal(hasChat, !name.includes("Focus"), name)
   }
 })
+
+test("both screen captures cut the taskbar off the bottom", () => {
+  const cropOf = (built: typeof collection, name: string) => {
+    const src = built.sources.find((s) => s.name === name)!
+    const [filter] = src.filters as { id: string; settings: { bottom: number } }[]
+    assert.equal(filter!.id, "crop_filter")
+    return filter!.settings.bottom
+  }
+  assert.equal(cropOf(collection, "Display"), 48)
+  assert.equal(cropOf(collection, "Game Screen"), 48)
+  const custom = buildSceneCollection({
+    overlaysDir: "/work/stream/overlays",
+    crops: { display: 72, game: 96 },
+  })
+  assert.equal(cropOf(custom, "Display"), 72)
+  assert.equal(cropOf(custom, "Game Screen"), 96)
+  const none = buildSceneCollection({ overlaysDir: "/x", crops: { display: 0 } })
+  assert.deepEqual(none.sources.find((s) => s.name === "Display")!.filters, [])
+})

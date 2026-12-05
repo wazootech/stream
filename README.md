@@ -34,6 +34,17 @@ Then in OBS:
    1 and 2. Track 2 has no music, which makes editing clips easier.
 6. Make sure the **Mic/Aux** meter moves and is not muted.
 
+Both screen captures crop the Windows taskbar off the bottom with a **Hide Taskbar**
+filter. The taskbar is 48 px at 100% display scaling, 72 at 150%, and 96 at 200%, so set
+each screen's crop to match its scaling when you build:
+
+```sh
+npm run build -- --display-crop 72 --game-crop 96
+```
+
+`0` turns the crop off. To change it without re-importing, edit the filter in OBS under
+the source's **Filters**.
+
 The collection embeds absolute paths to `overlays/`, so re-run `npm run build` and
 re-import if you move the repo. `dist/` is gitignored for that reason.
 
