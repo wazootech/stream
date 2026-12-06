@@ -41,10 +41,11 @@ export function postCommand(argv, expect) {
 /**
  * @param {"/api/plan" | "/api/tasks"} path
  * @param {string} text A file's contents, sent unchanged.
+ * @param {string} name The file's name, which names its splits file.
  * @returns {Promise<CommandResponse>}
  */
-export function postFile(path, text) {
-  return request(path, {
+export function postFile(path, text, name) {
+  return request(`${path}?name=${encodeURIComponent(name)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: text,

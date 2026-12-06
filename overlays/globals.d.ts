@@ -1,3 +1,4 @@
+import type { SegmentTimes } from "../src/run/types.ts"
 import type { State, Timer } from "../src/state.ts"
 
 interface SessionApi {
@@ -9,9 +10,36 @@ interface SessionApi {
   $(id: string): HTMLElement
 }
 
+/** What to show next to one task. */
+interface SplitInfo {
+  /** Against the PB split, such as "-1.2" or "+0:05"; empty for none. */
+  delta: string
+  kind: "" | "ahead" | "behind"
+  /** The segment is at least as fast as the best segment. */
+  gold: boolean
+}
+
+interface CompareApi {
+  NONE: SplitInfo
+  /** Time on a task, including the running split. */
+  spent(state: State, index: number, now?: number): number
+  /** The splits file's segments when they match the tasks by name, else null. */
+  comparison(state: State): SegmentTimes[] | null
+  /** There is a splits file, but its names don't match the tasks. */
+  mismatch(state: State): boolean
+  /** `m:ss`, or `h:mm:ss` from an hour up. */
+  formatTime(ms: number): string
+  /** Signed: tenths under a minute ("-1.2"), else "+1:05". */
+  formatDelta(ms: number): string
+  info(state: State, index: number, now?: number): SplitInfo
+  /** The sum of golds, or null while any segment has none. */
+  sumOfBest(state: State): number | null
+}
+
 declare global {
   interface Window {
     STREAM_STATE?: State
     Session: SessionApi
+    Compare: CompareApi
   }
 }

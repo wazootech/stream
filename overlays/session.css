@@ -6,6 +6,10 @@
   --muted: #b0b0b1;
   --accent: #ff8c00;
   --warn: #ffaa00;
+  /* Run deltas, LiveSplit's convention: green ahead of PB, red behind, gold for a best segment. */
+  --ahead: #3ecf6e;
+  --behind: #ff5a5a;
+  --gold: #ffd23f;
   font-family: "IBM Plex Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
 }
 

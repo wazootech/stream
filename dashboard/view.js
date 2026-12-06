@@ -1,7 +1,7 @@
 // @ts-check
 // Draws the latest snapshot. Inputs are never touched, so a refresh can't
 // overwrite what is being typed.
-import { renderTasks } from "./tasks.js"
+import { renderDeltas, renderTasks } from "./tasks.js"
 
 /** @typedef {import("../src/state.ts").State} State */
 /** @typedef {import("../src/dashboard/api.ts").Snapshot} Snapshot */
@@ -23,6 +23,34 @@ function disable(selector, disabled) {
   }
 }
 
+/** Whether an attempt is being run, so loading a file would end it. */
+export const attemptRunning = () => state?.run.started != null
+
+/** @param {State} current */
+function runInfo(current) {
+  const { formatTime, mismatch, sumOfBest } = window.Compare
+  const { run } = current
+  if (run.id === null) return ""
+  const file = `splits/${run.id}.splits.json`
+  if (mismatch(current)) {
+    return `The tasks don't match ${file}, so there is no comparison. To change the route, rename or delete that file.`
+  }
+  const best = sumOfBest(current)
+  const notes = [file, best === null ? "" : `Sum of best ${formatTime(best)}`]
+  if (run.started !== null) notes.push("Attempt running")
+  return notes.filter(Boolean).join(" · ")
+}
+
+/** @param {Snapshot} snapshot */
+function renderRun(snapshot) {
+  const info = window.Session.$("run-info")
+  info.textContent = runInfo(snapshot.state)
+  info.hidden = !info.textContent
+  info.classList.toggle("error", window.Compare.mismatch(snapshot.state))
+  window.Session.$("attempt").hidden = snapshot.attempt === null
+  set("attempt-text", snapshot.attempt ?? "")
+}
+
 function renderClock() {
   const { $, remainingMs, formatClock } = window.Session
   const timer = state?.timer ?? null
@@ -31,6 +59,7 @@ function renderClock() {
   set("now-timer", timer ? timer.label : "No timer running")
   set("clock", timer ? formatClock(left) : "--:--")
   $("bar").style.width = timer ? `${(1 - left / timer.durationMs) * 100}%` : "0%"
+  if (state) renderDeltas($("tasks"), state)
 }
 
 /**
@@ -48,11 +77,12 @@ export function show(snapshot, run) {
   disable("#timer-stop", !state.timer)
 
   // Redraw only on change, so a refresh doesn't steal focus from a task button.
-  const key = JSON.stringify(tasks)
+  const key = JSON.stringify([tasks, state.run.comparison])
   if (key !== drawnTasks) {
     drawnTasks = key
     renderTasks(window.Session.$("tasks"), tasks, run)
   }
+  renderRun(snapshot)
   renderClock()
 }
 
