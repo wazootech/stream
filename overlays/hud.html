@@ -70,6 +70,29 @@
       #splits .done {
         color: var(--muted);
       }
+      #splits .skipped .name {
+        text-decoration: line-through;
+      }
+      #splits .delta {
+        margin-left: auto;
+        font-variant-numeric: tabular-nums;
+        flex: none;
+      }
+      .ahead {
+        color: var(--ahead);
+      }
+      .behind {
+        color: var(--behind);
+      }
+      .gold {
+        color: var(--gold);
+      }
+      .gold::after {
+        content: " \2605";
+      }
+      #sob {
+        margin-left: auto;
+      }
       #splits .current {
         border-left-color: var(--accent);
         background: var(--line);
@@ -160,7 +183,9 @@
       <section class="tasks-section">
         <h2>Splits</h2>
         <ul id="splits"></ul>
-        <div id="total-row" hidden><span>Total</span><span id="total"></span></div>
+        <div id="total-row" hidden>
+          <span>Total</span><span id="sob"></span><span id="total"></span>
+        </div>
       </section>
 
       <footer class="links">
@@ -171,6 +196,7 @@
     </main>
 
     <script src="session.js"></script>
+    <script src="compare.js"></script>
     <script src="hud.js"></script>
   </body>
 </html>

@@ -124,11 +124,12 @@ Loading another plan or task list during an attempt counts as a reset. Checking 
 task while an earlier one is open skips the earlier one, and the time goes to the task
 you checked. `task undo <n>` on the last split undoes it. Paused time never counts.
 
-When an attempt ends, nothing is written yet. `npm run session -- status` shows the new
-golds (best segments) and whether it's a new PB. Then run `splits save` to keep it or
-`splits discard` to drop it. A waiting attempt survives restarts, and the next attempt
-can't start until it is saved or discarded. A reset attempt still saves its golds; only
-a finished, faster one replaces the PB.
+When an attempt ends, nothing is written yet. The dashboard shows a **Save this
+attempt?** prompt at the top with the new golds (best segments) and whether it's a new
+PB; `npm run session -- status` shows the same. Save it there, or run `splits save` to
+keep it or `splits discard` to drop it. A waiting attempt survives restarts, and the
+next attempt can't start until it is saved or discarded. A reset attempt still saves its
+golds; only a finished, faster one replaces the PB.
 
 Times go in `splits/<id>.splits.json`, described by
 [`splits.schema.json`](splits/splits.schema.json). The id is the plan's `"id"` if it
@@ -138,6 +139,11 @@ Tasks typed with `task add` have no splits file, so they are timed but not saved
 attempts. Segments match tasks by position. If the names stop matching, the attempt
 can't be saved and there is no comparison; to change the route, rename or delete the
 splits file.
+
+With a splits file, the HUD and the dashboard's task list show each finished split's
+difference from the PB split, green when ahead and red when behind, and a star on a
+gold. The running split shows a difference only once you're behind PB pace. The sum of
+best (the sum of golds) shows next to the total.
 
 Run `npm run session -- help` for everything. A shell alias like
 `alias session='npm --prefix ~/path/to/stream run --silent session --'` makes it

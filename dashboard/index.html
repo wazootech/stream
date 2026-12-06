@@ -7,10 +7,31 @@
     <link rel="stylesheet" href="session.css" />
     <link rel="stylesheet" href="dashboard.css" />
     <script src="session.js" defer></script>
+    <script src="compare.js" defer></script>
     <script src="app.js" type="module"></script>
   </head>
   <body>
     <p id="message" role="status">Connecting...</p>
+
+    <!-- Not a layout section, so a local layout can never hide a waiting attempt. -->
+    <aside id="attempt" aria-labelledby="attempt-title" hidden>
+      <h2 id="attempt-title">Save this attempt?</h2>
+      <p class="now" id="attempt-text"></p>
+      <div class="pair">
+        <div class="confirm">
+          <button type="button" data-arm>Discard</button>
+          <div hidden data-armed>
+            <button type="button" data-cancel>Cancel</button>
+            <button type="button" class="danger" data-command="splits discard">
+              Confirm discard
+            </button>
+          </div>
+        </div>
+        <button type="button" class="primary" data-command="splits save">
+          Save attempt
+        </button>
+      </div>
+    </aside>
 
     <main>
       <section data-section="plan">
@@ -85,6 +106,7 @@
 
       <section data-section="tasks">
         <h2>Tasks</h2>
+        <p class="hint" id="run-info" hidden></p>
         <ul class="tasks" id="tasks"></ul>
         <div class="pair">
           <button type="button" data-command="task start">Start splits</button>

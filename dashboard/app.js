@@ -48,10 +48,11 @@ async function run(argv, expect) {
 /**
  * @param {"/api/plan" | "/api/tasks"} path
  * @param {string} text
+ * @param {string} name
  */
-async function upload(path, text) {
+async function upload(path, text, name) {
   try {
-    const result = await postFile(path, text)
+    const result = await postFile(path, text, name)
     commands++
     show(result, run)
     say(result.message)
@@ -110,8 +111,8 @@ for (const form of document.querySelectorAll("form")) {
 }
 
 wireConfirms()
-wireUpload("plan", (text) => upload("/api/plan", text))
-wireUpload("tasks", (text) => upload("/api/tasks", text))
+wireUpload("plan", (text, name) => upload("/api/plan", text, name))
+wireUpload("tasks", (text, name) => upload("/api/tasks", text, name))
 applyLayout().then((problem) => {
   if (!problem) return
   layoutProblem = problem

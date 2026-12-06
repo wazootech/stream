@@ -151,7 +151,7 @@ button.danger {
 
 /* The [ ] and [x] marks come from session.css. */
 .tasks li {
-  grid-template-columns: 3ch minmax(0, 1fr) auto;
+  grid-template-columns: 3ch minmax(0, 1fr) auto auto;
   align-items: center;
 }
 
@@ -169,10 +169,53 @@ button.danger {
   text-decoration: line-through;
 }
 
+.tasks li.skipped .toggle {
+  font-style: italic;
+}
+
+/* Run deltas: green ahead of the PB, red behind, gold for a best segment. */
+.delta {
+  font-variant-numeric: tabular-nums;
+}
+
+.delta.ahead {
+  color: var(--ahead);
+}
+
+.delta.behind {
+  color: var(--behind);
+}
+
+.delta.gold {
+  color: var(--gold);
+}
+
+.delta.gold::after {
+  content: " \2605";
+}
+
+#attempt {
+  display: grid;
+  gap: 4px;
+  margin: 6px 6px 0;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+}
+
+#run-info.error {
+  color: var(--warn);
+}
+
 pre {
   margin: 0;
   font: inherit;
   font-size: 11px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.tasks li.skipped::before {
+  content: "[-]";
 }

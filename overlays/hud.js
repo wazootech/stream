@@ -2,6 +2,7 @@
 // Goal, task splits (time spent per task, LiveSplit style), and a small timer.
 ;(() => {
   const { $, watchState, remainingMs, formatClock } = window.Session
+  const { info, sumOfBest } = window.Compare
   const layout = new URLSearchParams(location.search).get("layout")
   document.body.dataset.layout = layout === "compact" ? "compact" : "strip"
   /** Rows that fit in the strip. */
@@ -13,22 +14,9 @@
   const current = () => state?.tasks.findIndex((task) => !task.done) ?? -1
 
   /** @param {number} index */
-  function spent(index) {
-    const from = state?.splitFrom
-    const running = typeof from === "number" && index === current()
-    return (
-      (state?.tasks[index]?.ms ?? 0) + (running ? Math.max(0, Date.now() - from) : 0)
-    )
-  }
+  const spent = (index) => (state ? window.Compare.spent(state, index) : 0)
 
-  /** @param {number} ms */
-  function format(ms) {
-    const total = Math.floor(ms / 1000)
-    const two = (/** @type {number} */ n) => String(n).padStart(2, "0")
-    const h = Math.floor(total / 3600)
-    const m = Math.floor(total / 60) % 60
-    return h > 0 ? `${h}:${two(m)}:${two(total % 60)}` : `${m}:${two(total % 60)}`
-  }
+  const format = window.Compare.formatTime
 
   /** @param {string} tag @param {string} className @param {string} [text] */
   function el(tag, className, text = "") {
@@ -49,9 +37,12 @@
       const index = first + i
       const kind = task.done ? "done" : index === now ? "current" : "next"
       const li = el("li", kind)
+      if (task.skipped) li.classList.add("skipped")
       const time = el("span", "time")
       time.dataset.index = String(index)
-      li.append(el("span", "name", task.text), time)
+      const delta = el("span", "delta")
+      delta.dataset.index = String(index)
+      li.append(el("span", "name", task.text), delta, time)
       return li
     })
     if (rows.length === 0) rows.push(el("li", "empty", "No tasks yet."))
@@ -64,8 +55,15 @@
       const ms = spent(Number(node.getAttribute("data-index")))
       node.textContent = ms > 0 ? format(ms) : "-"
     }
+    for (const node of document.querySelectorAll("#splits .delta")) {
+      const split = state ? info(state, Number(node.getAttribute("data-index"))) : null
+      node.textContent = split?.delta ?? ""
+      node.className = `delta ${split?.kind ?? ""}${split?.gold ? " gold" : ""}`
+    }
     const total = (state?.tasks ?? []).reduce((sum, _, i) => sum + spent(i), 0)
     $("total").textContent = format(total)
+    const best = state ? sumOfBest(state) : null
+    $("sob").textContent = best === null ? "" : `Sum of best ${format(best)}`
     const timer = state?.timer ?? null
     const left = remainingMs(timer)
     $("timer").classList.toggle("done", !!timer && left === 0)
