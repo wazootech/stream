@@ -33,7 +33,8 @@ function text(value: unknown, what: string, max: number): string {
   return value.trim()
 }
 
-function tasks(value: unknown): string[] {
+/** Checks a list of task texts against the plan limits. */
+export function parseTasks(value: unknown): string[] {
   if (!Array.isArray(value) || value.length > PLAN_LIMITS.tasks) {
     throw new UsageError(`Plan: "tasks" must be a list of up to ${PLAN_LIMITS.tasks}.`)
   }
@@ -58,8 +59,8 @@ function timer(value: unknown): PlanTimer {
     : { minutes, label: text(label, "timer.label", PLAN_LIMITS.text) }
 }
 
-/** Checks a plan file's text. Unknown keys are refused, so a typo can't pass silently. */
-export function parsePlan(raw: string): SessionPlan {
+/** Parses a plan file's text into its fields, refusing anything but a plan object. */
+export function planFields(raw: string): Record<string, unknown> {
   let body: unknown
   try {
     body = JSON.parse(raw)
@@ -72,9 +73,15 @@ export function parsePlan(raw: string): SessionPlan {
   const fields = body as Record<string, unknown>
   const unknown = Object.keys(fields).filter((key) => !KEYS.has(key))
   if (unknown.length > 0) throw new UsageError(`Plan: unknown key "${unknown[0]}".`)
+  return fields
+}
+
+/** Checks a plan file's text. Unknown keys are refused, so a typo can't pass silently. */
+export function parsePlan(raw: string): SessionPlan {
+  const fields = planFields(raw)
   const plan: SessionPlan = {
     goal: text(fields.goal, "goal", PLAN_LIMITS.text),
-    tasks: tasks(fields.tasks ?? []),
+    tasks: parseTasks(fields.tasks ?? []),
   }
   if (fields.title !== undefined)
     plan.title = text(fields.title, "title", PLAN_LIMITS.text)

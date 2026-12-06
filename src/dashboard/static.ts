@@ -17,7 +17,7 @@ export const ASSETS = new Map<string, [file: string, type: string]>([
   ["/app.js", ["dashboard/app.js", JS]],
   ["/confirm.js", ["dashboard/confirm.js", JS]],
   ["/layout.js", ["dashboard/layout.js", JS]],
-  ["/plan.js", ["dashboard/plan.js", JS]],
+  ["/upload.js", ["dashboard/upload.js", JS]],
   ["/tasks.js", ["dashboard/tasks.js", JS]],
   ["/view.js", ["dashboard/view.js", JS]],
   // Shared with the overlays: the palette and the clock helpers.

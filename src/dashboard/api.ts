@@ -1,5 +1,6 @@
 import { applyCommand, describe } from "../commands.ts"
 import { applyPlan, parsePlan } from "../plan.ts"
+import { applyTasks, parseTaskList } from "../task-list.ts"
 import { loadState, saveState } from "../state.ts"
 import type { State } from "../state.ts"
 import { HttpError } from "./guard.ts"
@@ -66,6 +67,13 @@ export function runCommand(
 /** Loads a plan file's text, posted as is by the dashboard's Load plan control. */
 export function runPlan(raw: string, stateDir: string): CommandResponse {
   const { state, message } = applyPlan(loadState(stateDir), parsePlan(raw))
+  const next = saveState(state, stateDir)
+  return { state: next, status: describe(next), message }
+}
+
+/** Replaces the tasks from a posted file: a JSON list, or a plan's tasks. */
+export function runTasks(raw: string, stateDir: string): CommandResponse {
+  const { state, message } = applyTasks(loadState(stateDir), parseTaskList(raw))
   const next = saveState(state, stateDir)
   return { state: next, status: describe(next), message }
 }

@@ -94,6 +94,20 @@
           <input type="text" required placeholder="New task" aria-label="Task" />
           <button class="primary">Add</button>
         </form>
+        <input
+          type="file"
+          id="tasks-file"
+          accept=".json,application/json"
+          aria-label="Tasks file"
+          title="A JSON list of tasks, or a plan file. Replaces the tasks; goal and timer stay."
+        />
+        <p class="now" id="tasks-summary"></p>
+        <div class="pair" id="tasks-actions" hidden>
+          <button type="button" id="tasks-cancel">Cancel</button>
+          <button type="button" class="danger" id="tasks-load">
+            Confirm replace tasks
+          </button>
+        </div>
         <div class="confirm">
           <button type="button" data-arm>Clear tasks</button>
           <div hidden data-armed>
