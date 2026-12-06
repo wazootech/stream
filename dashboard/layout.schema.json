@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wazootech/stream/blob/main/dashboard/layout.schema.json",
+  "title": "Dashboard layout",
+  "description": "Which dashboard sections show, top to bottom. Sections left out are hidden. Put your own in dashboard/layout.local.json (gitignored); without it, dashboard/layout.json applies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sections"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "sections": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "plan",
+          "timer",
+          "goal",
+          "title",
+          "tasks",
+          "music",
+          "chat",
+          "alerts",
+          "status"
+        ]
+      }
+    }
+  }
+}

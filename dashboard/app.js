@@ -2,6 +2,7 @@
 // Buttons carry their session command in data-command; forms append their inputs.
 import { getState, postCommand, postPlan } from "./api.js"
 import { wireConfirms } from "./confirm.js"
+import { applyLayout } from "./layout.js"
 import { wirePlan } from "./plan.js"
 import { show } from "./view.js"
 
@@ -9,6 +10,8 @@ const POLL_MS = 2000
 let commands = 0
 /** Whether the message bar should announce the next successful refresh. */
 let reconnecting = true
+/** A problem with the layout file, repeated whenever the page reconnects. */
+let layoutProblem = ""
 
 /**
  * @param {string} text
@@ -60,7 +63,7 @@ async function poll() {
   const seen = commands
   try {
     const snapshot = await getState()
-    if (reconnecting) say("Connected.")
+    if (reconnecting) say(`Connected. ${layoutProblem}`.trim(), !!layoutProblem)
     reconnecting = false
     // A command that finished meanwhile already showed newer state.
     if (seen === commands) show(snapshot, run)
@@ -105,4 +108,9 @@ for (const form of document.querySelectorAll("form")) {
 
 wireConfirms()
 wirePlan(load)
+applyLayout().then((problem) => {
+  if (!problem) return
+  layoutProblem = problem
+  say(problem, true)
+})
 poll()

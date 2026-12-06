@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -7,6 +7,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
 const HTML = "text/html; charset=utf-8"
 const CSS = "text/css; charset=utf-8"
 const JS = "text/javascript; charset=utf-8"
+const JSON_TYPE = "application/json; charset=utf-8"
 
 /** Everything the server serves from disk. Request paths are never joined. */
 export const ASSETS = new Map<string, [file: string, type: string]>([
@@ -15,6 +16,7 @@ export const ASSETS = new Map<string, [file: string, type: string]>([
   ["/api.js", ["dashboard/api.js", JS]],
   ["/app.js", ["dashboard/app.js", JS]],
   ["/confirm.js", ["dashboard/confirm.js", JS]],
+  ["/layout.js", ["dashboard/layout.js", JS]],
   ["/plan.js", ["dashboard/plan.js", JS]],
   ["/tasks.js", ["dashboard/tasks.js", JS]],
   ["/view.js", ["dashboard/view.js", JS]],
@@ -23,7 +25,17 @@ export const ASSETS = new Map<string, [file: string, type: string]>([
   ["/session.js", ["overlays/session.js", JS]],
 ])
 
-export function readAsset(path: string): { type: string; body: Buffer } | null {
+/** The layout in git, and the gitignored one that overrides it on this machine. */
+export const LAYOUT_FILES = ["dashboard/layout.local.json", "dashboard/layout.json"]
+
+export function readAsset(
+  path: string,
+  dir: string = root,
+): { type: string; body: Buffer } | null {
+  if (path === "/layout.json") {
+    const file = LAYOUT_FILES.map((f) => join(dir, f)).find((f) => existsSync(f))
+    return file ? { type: JSON_TYPE, body: readFileSync(file) } : null
+  }
   const asset = ASSETS.get(path)
   if (!asset) return null
   const [file, type] = asset

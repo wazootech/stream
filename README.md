@@ -121,6 +121,12 @@ commands as `npm run session` and works only while that terminal stays open. It 
 on this machine alone and has no password, so any local program can use it. If port 4747
 is busy, run `npm run dashboard -- --port 5000`.
 
+[`dashboard/layout.json`](dashboard/layout.json) lists which sections show, top to
+bottom: `plan`, `timer`, `goal`, `title`, `tasks`, `music`, `chat`, `alerts`, and
+`status`. Leave one out to hide it. To change the layout on your machine only, copy the
+file to `dashboard/layout.local.json` (gitignored) and edit that. Reload the dock to see
+the change. An unknown name shows a warning at the top of the page.
+
 ## Docs
 
 - [`docs/persona.md`](docs/persona.md): who Ethan from Wazoo is, what the stream is, and
