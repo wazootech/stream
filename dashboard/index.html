@@ -13,7 +13,22 @@
     <p id="message" role="status">Connecting...</p>
 
     <main>
-      <section id="timer">
+      <section data-section="plan">
+        <h2>Session plan</h2>
+        <p class="hint">A JSON file from sessions/. Loading resets the session.</p>
+        <input
+          type="file"
+          id="plan-file"
+          accept=".json,application/json"
+          aria-label="Plan file"
+        />
+        <p class="now" id="plan-summary"></p>
+        <div class="pair" id="plan-actions" hidden>
+          <button type="button" id="plan-cancel">Cancel</button>
+          <button type="button" class="danger" id="plan-load">Confirm load plan</button>
+        </div>
+      </section>
+      <section id="timer" data-section="timer">
         <div class="head">
           <h2>Timer</h2>
           <div class="clock" id="clock">--:--</div>
@@ -50,13 +65,16 @@
         </form>
       </section>
 
-      <section>
+      <section data-section="goal">
         <h2>Goal</h2>
         <p class="now" id="now-goal"></p>
         <form class="row" data-command="goal">
           <input type="text" required placeholder="New goal" aria-label="Goal" />
           <button class="primary">Set</button>
         </form>
+      </section>
+
+      <section data-section="title">
         <h2>Title</h2>
         <p class="now" id="now-title"></p>
         <form class="row" data-command="title">
@@ -65,7 +83,7 @@
         </form>
       </section>
 
-      <section>
+      <section data-section="tasks">
         <h2>Tasks</h2>
         <ul class="tasks" id="tasks"></ul>
         <div class="pair">
@@ -87,23 +105,7 @@
         </div>
       </section>
 
-      <section>
-        <h2>Session plan</h2>
-        <p class="hint">A JSON file from sessions/. Loading resets the session.</p>
-        <input
-          type="file"
-          id="plan-file"
-          accept=".json,application/json"
-          aria-label="Plan file"
-        />
-        <p class="now" id="plan-summary"></p>
-        <div class="pair" id="plan-actions" hidden>
-          <button type="button" id="plan-cancel">Cancel</button>
-          <button type="button" class="danger" id="plan-load">Confirm load plan</button>
-        </div>
-      </section>
-
-      <section>
+      <section data-section="music">
         <h2>Music label</h2>
         <p class="now" id="now-music"></p>
         <div class="pair">
@@ -114,7 +116,7 @@
         </div>
       </section>
 
-      <section>
+      <section data-section="chat">
         <h2>Chat on screen</h2>
         <div class="pair">
           <button type="button" data-command="chat test">Test</button>
@@ -122,7 +124,7 @@
         </div>
       </section>
 
-      <section>
+      <section data-section="alerts">
         <h2>Alerts</h2>
         <p class="hint" id="alert-count"></p>
         <div class="pair">
@@ -131,7 +133,7 @@
         </div>
       </section>
 
-      <section>
+      <section data-section="status">
         <details>
           <summary>Current status</summary>
           <pre id="status"></pre>

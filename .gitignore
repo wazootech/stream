@@ -10,6 +10,9 @@ client_secret*.json
 youtube-client*.json
 youtube-token*
 
+# A dashboard layout for this machine only. dashboard/layout.json is the default.
+dashboard/layout.local.json
+
 # Playwright output.
 test-results/
 playwright-report/

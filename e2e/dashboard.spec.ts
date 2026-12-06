@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { expect, send, test } from "./fixtures.ts"
 
 test("setting the goal and title saves them and shows them", async ({ stream }) => {
@@ -160,4 +161,25 @@ test("a plan file loads only after confirming", async ({ stream }) => {
   await expect(page.locator("#now-goal")).toHaveText("Planned goal")
   await expect(page.locator("#tasks li")).toHaveText([/one/, /two/])
   await expect(page.locator("#plan-actions")).toBeHidden()
+})
+
+test("sections follow the layout file, and unknown names are reported", async ({
+  stream,
+}) => {
+  const page = stream.dashboard
+  const shown = () =>
+    page
+      .locator("main > section:visible")
+      .evaluateAll((all) => all.map((s) => s.getAttribute("data-section")))
+  const layout = JSON.parse(readFileSync("dashboard/layout.json", "utf8"))
+  await expect.poll(shown).toEqual(layout.sections)
+
+  const unknown = await page.evaluate(async () => {
+    // The page's own module, loaded by URL in the browser.
+    const url = "/layout.js"
+    const { arrange } = (await import(url)) as typeof import("../dashboard/layout.js")
+    return arrange(["tasks", "nope", "goal"])
+  })
+  expect(unknown).toEqual(["nope"])
+  expect(await shown()).toEqual(["tasks", "goal"])
 })

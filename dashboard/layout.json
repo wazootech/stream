@@ -1,0 +1,14 @@
+{
+  "$schema": "./layout.schema.json",
+  "sections": [
+    "plan",
+    "timer",
+    "goal",
+    "title",
+    "tasks",
+    "music",
+    "chat",
+    "alerts",
+    "status"
+  ]
+}
