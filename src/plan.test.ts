@@ -34,6 +34,17 @@ test("a plan resets the session, then sets goal, tasks, and timer", () => {
   assert.equal(message, "Loaded plan: Beat World 5 (2 tasks)")
 })
 
+test("tasks may be objects with a name or plain text, and a plan may set an id", () => {
+  const parsed = plan({
+    id: "nsmb-w5",
+    goal: "Beat World 5",
+    tasks: [{ name: "5-1" }, { name: " 5-2 " }, "5-Castle"],
+  })
+  assert.deepEqual(parsed.tasks, ["5-1", "5-2", "5-Castle"])
+  assert.equal(parsed.id, "nsmb-w5")
+  assert.equal(applyPlan(defaultState(), parsed).state.run.id, "nsmb-w5")
+})
+
 test("a plan's title and timer label are used when given", () => {
   const { state } = applyPlan(
     defaultState(),
@@ -56,6 +67,11 @@ test("bad plans are refused with a reason", () => {
     [{ goal: "g", tasks: Array(PLAN_LIMITS.tasks + 1).fill("t") }, /up to/],
     [{ goal: "g", timer: { minutes: 0 } }, /"timer"/],
     [{ goal: "g", timer: { minutes: 5, colour: "red" } }, /"timer"/],
+    [{ goal: "g", tasks: [{ title: "5-1" }] }, /unknown key "tasks\[0\]\.title"/],
+    [{ goal: "g", tasks: [{ name: "" }] }, /tasks\[0\]\.name/],
+    [{ goal: "g", tasks: [["5-1"]] }, /tasks\[0\]/],
+    [{ goal: "g", id: "../escape" }, /"id"/],
+    [{ goal: "g", id: "" }, /"id"/],
   ]
   for (const [body, reason] of bad) {
     const raw = typeof body === "string" ? body : JSON.stringify(body)
@@ -80,12 +96,13 @@ test("every plan in sessions/ loads, and the schema allows the same keys", () =>
   assert.deepEqual(Object.keys(schema.properties).sort(), [
     "$schema",
     "goal",
+    "id",
     "tasks",
     "timer",
     "title",
   ])
-  assert.equal(schema.properties.tasks.maxItems, PLAN_LIMITS.tasks)
-  assert.equal(schema.properties.tasks.items.maxLength, PLAN_LIMITS.taskText)
+  assert.equal(schema.$defs.tasks.maxItems, PLAN_LIMITS.tasks)
+  assert.equal(schema.$defs.taskName.maxLength, PLAN_LIMITS.taskText)
   assert.equal(schema.properties.goal.maxLength, PLAN_LIMITS.text)
   assert.equal(schema.properties.timer.properties.minutes.maximum, PLAN_LIMITS.minutes)
 })

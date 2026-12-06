@@ -23,7 +23,8 @@ export interface Send {
 
 export async function startDashboard(t: TestContext) {
   const stateDir = mkdtempSync(join(tmpdir(), "stream-dashboard-"))
-  const server = createDashboardServer({ stateDir })
+  const splitsDir = join(stateDir, "splits")
+  const server = createDashboardServer({ stateDir, splitsDir })
   const address = await listenLocal(server, 0)
   t.after(() => {
     server.closeAllConnections()
@@ -60,5 +61,5 @@ export async function startDashboard(t: TestContext) {
       body: typeof payload === "string" ? payload : JSON.stringify(payload),
     })
 
-  return { stateDir, address, host, send, command }
+  return { stateDir, splitsDir, address, host, send, command }
 }

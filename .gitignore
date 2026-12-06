@@ -5,6 +5,10 @@ dist/
 overlays/state.json
 overlays/state.js
 
+# Run times: personal and machine-written. Only the schema is in git.
+splits/*
+!splits/splits.schema.json
+
 # YouTube credentials live in ~/.config/wazoo-stream. Backstop for stray copies.
 client_secret*.json
 youtube-client*.json

@@ -15,6 +15,8 @@ export interface Stream {
   dashboard: Page
   /** What is saved right now. */
   state(): State
+  /** The throwaway folder splits files are written to. */
+  splitsDir: string
   /** Opens an overlay page the way an OBS browser source does. */
   overlay(file: string): Promise<Page>
   stopServer(): void
@@ -28,7 +30,8 @@ export const test = base.extend<{ stream: Stream }>({
       filter: (path) => !basename(path).startsWith("state."),
     })
     saveState(defaultState(), dir)
-    const server = createDashboardServer({ stateDir: dir })
+    const splitsDir = join(dir, "splits")
+    const server = createDashboardServer({ stateDir: dir, splitsDir })
     const { port } = await listenLocal(server, 0)
     const stopServer = () => {
       server.closeAllConnections()
@@ -42,6 +45,7 @@ export const test = base.extend<{ stream: Stream }>({
     await use({
       dashboard: page,
       state: () => loadState(dir),
+      splitsDir,
       async overlay(file) {
         const [name, query] = file.split("?")
         const url = pathToFileURL(join(dir, name)).href

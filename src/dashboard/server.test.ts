@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { test } from "node:test"
 import { loadState, statePaths } from "../state.ts"
 import { readAsset } from "./static.ts"
@@ -139,4 +139,26 @@ test("posted tasks replace the list and leave the goal alone", async (t) => {
     state.tasks.map((task) => task.text),
     ["x", "y"],
   )
+})
+
+test("a run's attempt is saved only on confirm, to the loaded plan's file", async (t) => {
+  const { send, host, command, splitsDir } = await startDashboard(t)
+  const plan = await send({
+    method: "POST",
+    path: "/api/plan?name=" + encodeURIComponent("../World 5.json"),
+    headers: { origin: `http://${host}`, "content-type": "application/json" },
+    body: JSON.stringify({ goal: "g", tasks: [{ name: "5-1" }] }),
+  })
+  assert.equal(JSON.parse(plan.text).state.run.id, "World-5")
+  await command({ argv: ["task", "start"] })
+  const done = JSON.parse((await command({ argv: ["task", "done", "1"] })).text)
+  assert.match(done.attempt, /^Finished in 0:00\. New golds: 5-1\. New PB\.$/)
+  mkdirSync(splitsDir, { recursive: true })
+  assert.deepEqual(readdirSync(splitsDir), [], "nothing is written before a save")
+
+  const refused = await command({ argv: ["splits", "save"] }, { origin: "http://x" })
+  assert.equal(refused.status, 403)
+  const saved = JSON.parse((await command({ argv: ["splits", "save"] })).text)
+  assert.equal(saved.attempt, null)
+  assert.deepEqual(readdirSync(splitsDir), ["World-5.splits.json"])
 })

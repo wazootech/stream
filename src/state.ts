@@ -3,12 +3,16 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { BRAND } from "./brand.ts"
 import { expire } from "./retention.ts"
+import { defaultRun } from "./run/types.ts"
+import type { RunState } from "./run/types.ts"
 
 export interface Task {
   text: string
   done: boolean
   /** Time spent on it so far, not counting a running split. */
   ms: number
+  /** Passed over in a run: a later task was checked off while this one was open. */
+  skipped?: boolean
 }
 
 export interface Timer {
@@ -62,6 +66,8 @@ export interface State {
   chat: ChatLine[]
   /** What's playing ("Artist - Title"), shown on the waiting and break screens. */
   music: string | null
+  /** The splits file, the running attempt, and one waiting to be saved. */
+  run: RunState
   updatedAt: number
 }
 
@@ -96,6 +102,7 @@ export function defaultState(): State {
     alerts: [],
     chat: [],
     music: BRAND.musicLabel,
+    run: defaultRun(),
     updatedAt: Date.now(),
   }
 }
@@ -110,6 +117,7 @@ export function loadState(dir: string = overlaysDir): State {
     ...saved,
     tasks: (saved.tasks ?? base.tasks).map((task) => ({ ...task, ms: task.ms ?? 0 })),
     predictions: { ...base.predictions, ...saved.predictions },
+    run: { ...base.run, ...saved.run },
   }
   // Every tool reads through here, so old viewer data is deleted whenever one runs.
   const kept = expire(loaded)

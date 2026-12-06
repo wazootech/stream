@@ -113,6 +113,32 @@ list such as `["5-1", "5-2", "5-Castle"]`, or any plan file (only its tasks are 
 run `npm run session -- task load <file>`, or use the file picker in the dashboard's
 **Tasks** section.
 
+Each task is its name as text, or an object such as `{ "name": "5-1" }`. Both work in
+plans and task files.
+
+### Runs, PBs, and golds
+
+Tasks loaded from a file are timed like a LiveSplit run. An attempt starts at the first
+`task start` and finishes when the last task is checked off, or ends early on `reset`.
+Loading another plan or task list during an attempt counts as a reset. Checking off a
+task while an earlier one is open skips the earlier one, and the time goes to the task
+you checked. `task undo <n>` on the last split undoes it. Paused time never counts.
+
+When an attempt ends, nothing is written yet. `npm run session -- status` shows the new
+golds (best segments) and whether it's a new PB. Then run `splits save` to keep it or
+`splits discard` to drop it. A waiting attempt survives restarts, and the next attempt
+can't start until it is saved or discarded. A reset attempt still saves its golds; only
+a finished, faster one replaces the PB.
+
+Times go in `splits/<id>.splits.json`, described by
+[`splits.schema.json`](splits/splits.schema.json). The id is the plan's `"id"` if it
+sets one, otherwise the plan's file name, so `public-test.json` uses
+`splits/public-test.splits.json`. The folder is gitignored: run times are personal.
+Tasks typed with `task add` have no splits file, so they are timed but not saved as
+attempts. Segments match tasks by position. If the names stop matching, the attempt
+can't be saved and there is no comparison; to change the route, rename or delete the
+splits file.
+
 Run `npm run session -- help` for everything. A shell alias like
 `alias session='npm --prefix ~/path/to/stream run --silent session --'` makes it
 `session goal "..."`. The overlays pick up changes within about two seconds.

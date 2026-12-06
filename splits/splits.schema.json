@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wazootech/stream/blob/main/splits/splits.schema.json",
+  "title": "Splits",
+  "description": "A route's attempts, PB, best segments, and history, written by `splits save` or the dashboard. A simplified livesplit-core Run. Times are milliseconds of wall-clock time with paused time left out. Segments match the plan's tasks by position.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "attempts", "segments"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "attempts": {
+      "description": "One entry per started attempt, oldest first. The attempt count is its length.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "started", "ended", "ms", "pauseMs"],
+        "properties": {
+          "id": { "description": "Counts up from 1.", "type": "integer", "minimum": 1 },
+          "started": { "type": "string", "format": "date-time" },
+          "ended": { "type": "string", "format": "date-time" },
+          "ms": {
+            "description": "The final time, or null when the attempt was reset before the last split.",
+            "$ref": "#/$defs/time"
+          },
+          "pauseMs": {
+            "description": "Time spent paused during the attempt.",
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "segments": {
+      "description": "The route, in order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "pb", "best", "history"],
+        "properties": {
+          "name": { "type": "string" },
+          "pb": {
+            "description": "The cumulative split time in the PB run.",
+            "$ref": "#/$defs/time"
+          },
+          "best": {
+            "description": "The best segment (gold): the fastest this segment has been on its own.",
+            "$ref": "#/$defs/time"
+          },
+          "history": {
+            "description": "Attempt id to this segment's time in that attempt. Null marks a skipped split.",
+            "type": "object",
+            "propertyNames": { "pattern": "^[1-9][0-9]*$" },
+            "additionalProperties": { "$ref": "#/$defs/time" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "time": {
+      "description": "Milliseconds, or null for no time.",
+      "type": ["number", "null"],
+      "minimum": 0
+    }
+  }
+}
