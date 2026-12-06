@@ -96,3 +96,28 @@ test("a broken state file is a 500 that hides details", async (t) => {
   assert.equal(reply.status, 500)
   assert.doesNotMatch(reply.text, /nope|SyntaxError/)
 })
+
+test("a posted plan loads, and a bad one is refused without saving", async (t) => {
+  const { send, host, stateDir } = await startDashboard(t)
+  const post = (body: string, origin = `http://${host}`) =>
+    send({
+      method: "POST",
+      path: "/api/plan",
+      headers: { origin, "content-type": "application/json" },
+      body,
+    })
+  const ok = await post(JSON.stringify({ goal: "Plan goal", tasks: ["a", "b"] }))
+  assert.equal(ok.status, 200, ok.text)
+  assert.equal(JSON.parse(ok.text).message, "Loaded plan: Plan goal (2 tasks)")
+  assert.deepEqual(
+    loadState(stateDir).tasks.map((task) => task.text),
+    ["a", "b"],
+  )
+
+  const bad = await post(JSON.stringify({ goal: "x", oops: 1 }))
+  assert.equal(bad.status, 400)
+  assert.match(JSON.parse(bad.text).error, /unknown key "oops"/)
+  assert.equal(loadState(stateDir).goal, "Plan goal")
+
+  assert.equal((await post("{}", "http://evil.example")).status, 403)
+})

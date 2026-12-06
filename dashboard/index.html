@@ -88,6 +88,22 @@
       </section>
 
       <section>
+        <h2>Session plan</h2>
+        <p class="hint">A JSON file from sessions/. Loading resets the session.</p>
+        <input
+          type="file"
+          id="plan-file"
+          accept=".json,application/json"
+          aria-label="Plan file"
+        />
+        <p class="now" id="plan-summary"></p>
+        <div class="pair" id="plan-actions" hidden>
+          <button type="button" id="plan-cancel">Cancel</button>
+          <button type="button" class="danger" id="plan-load">Confirm load plan</button>
+        </div>
+      </section>
+
+      <section>
         <h2>Music label</h2>
         <p class="now" id="now-music"></p>
         <div class="pair">

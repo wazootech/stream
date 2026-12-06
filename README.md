@@ -95,6 +95,19 @@ npm run session -- break           # 5 minutes, then switch to Break
 npm run session -- status
 ```
 
+To skip typing the goal and tasks live, write a session plan ahead of time and load it.
+Plans are JSON files in [`sessions/`](sessions/), checked against
+[`session.schema.json`](sessions/session.schema.json), so editors autocomplete them. A
+plan sets the goal, the tasks, and optionally the title and a countdown. Loading resets
+the session first.
+
+```sh
+npm run session -- load sessions/public-test.json
+```
+
+The dashboard's **Session plan** control does the same: pick the file, check the
+summary, then **Confirm load plan**.
+
 Run `npm run session -- help` for everything. A shell alias like
 `alias session='npm --prefix ~/path/to/stream run --silent session --'` makes it
 `session goal "..."`. The overlays pick up changes within about two seconds.

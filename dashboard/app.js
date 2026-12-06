@@ -1,7 +1,8 @@
 // @ts-check
 // Buttons carry their session command in data-command; forms append their inputs.
-import { getState, postCommand } from "./api.js"
+import { getState, postCommand, postPlan } from "./api.js"
 import { wireConfirms } from "./confirm.js"
+import { wirePlan } from "./plan.js"
 import { show } from "./view.js"
 
 const POLL_MS = 2000
@@ -31,6 +32,20 @@ function complain(error) {
 async function run(argv, expect) {
   try {
     const result = await postCommand(argv, expect)
+    commands++
+    show(result, run)
+    say(result.message)
+    return true
+  } catch (error) {
+    complain(error)
+    return false
+  }
+}
+
+/** @param {string} text */
+async function load(text) {
+  try {
+    const result = await postPlan(text)
     commands++
     show(result, run)
     say(result.message)
@@ -89,4 +104,5 @@ for (const form of document.querySelectorAll("form")) {
 }
 
 wireConfirms()
+wirePlan(load)
 poll()

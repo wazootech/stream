@@ -37,3 +37,15 @@ export function postCommand(argv, expect) {
     body: JSON.stringify({ argv, expect }),
   })
 }
+
+/**
+ * @param {string} text A plan file's contents, sent unchanged.
+ * @returns {Promise<CommandResponse>}
+ */
+export function postPlan(text) {
+  return request("/api/plan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: text,
+  })
+}

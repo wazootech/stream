@@ -93,5 +93,7 @@ export const USAGE = `npm run session -- <command>
   music <artist - title>  Show what's playing on the waiting and break screens
   music off               Hide the music line
   title <text>           Rename the stream title shown on the overlays
+  load <plan.json>        Reset, then load a goal, tasks, and timer from a
+                          plan file (see sessions/)
   reset                   Clear the session (keeps the title)
   status                  Print the current state`

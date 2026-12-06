@@ -1,0 +1,16 @@
+{
+  "$schema": "./session.schema.json",
+  "title": "Wazoo Live: public test",
+  "goal": "Public test: live chat, commands, and alerts",
+  "tasks": [
+    "Camera and mic check on Main",
+    "YouTube chat dock shows chat in OBS",
+    "On-screen chat shows a real message",
+    "Chat commands: !discord !github !socials !setup",
+    "Real alert card: subscribe from a second account",
+    "Dashboard Chat and Alerts tests",
+    "Focus: 1 minute timer turns at zero",
+    "Pause splits, Break, then resume on Main"
+  ],
+  "timer": { "minutes": 15, "label": "Test" }
+}

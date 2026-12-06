@@ -137,3 +137,27 @@ test("typing ahead of a slow save is not wiped", async ({ stream }) => {
   await expect(page.locator("#tasks li")).toHaveText([/first/])
   await expect(input).toHaveValue("second")
 })
+
+test("a plan file loads only after confirming", async ({ stream }) => {
+  const page = stream.dashboard
+  await send(page, "task add", "old task")
+  const file = {
+    name: "plan.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({ goal: "Planned goal", tasks: ["one", "two"] }),
+    ),
+  }
+  const input = page.locator("#plan-file")
+
+  await input.setInputFiles(file)
+  await expect(page.locator("#plan-summary")).toHaveText("Planned goal: 2 tasks")
+  await page.locator("#plan-cancel").click()
+  expect(stream.state().tasks.map((task) => task.text)).toEqual(["old task"])
+
+  await input.setInputFiles(file)
+  await page.getByRole("button", { name: "Confirm load plan" }).click()
+  await expect(page.locator("#now-goal")).toHaveText("Planned goal")
+  await expect(page.locator("#tasks li")).toHaveText([/one/, /two/])
+  await expect(page.locator("#plan-actions")).toBeHidden()
+})
