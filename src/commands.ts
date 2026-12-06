@@ -5,6 +5,9 @@ import { musicCommand } from "./commands/music.ts"
 import { predictCommand } from "./commands/predict.ts"
 import { taskCommand } from "./commands/tasks.ts"
 import { breakCommand, timerCommand } from "./commands/timer.ts"
+import { keepPending, running } from "./run/attempt.ts"
+import { describeRun } from "./run/describe.ts"
+import { defaultRun } from "./run/types.ts"
 import { formatSplit, taskMs } from "./splits.ts"
 import { defaultState, formatClock, remainingMs, UsageError } from "./state.ts"
 import type { CommandResult, State } from "./state.ts"
@@ -41,8 +44,13 @@ export function applyCommand(
       return musicCommand(state, rest)
     case "reset":
       return {
-        state: { ...defaultState(), title: state.title, updatedAt: now },
-        message: "Session reset. Title kept.",
+        state: {
+          ...defaultState(),
+          title: state.title,
+          run: { ...defaultRun(), pending: keepPending(state, now) },
+          updatedAt: now,
+        },
+        message: `Session reset. Title kept.${running(state) ? " Save or discard the attempt." : ""}`,
       }
     case "status":
     case undefined:
@@ -72,7 +80,7 @@ export function describe(state: State, now = Date.now()): string {
   lines.push(
     `Predictions: ${p.hits}/${p.total}${p.current ? ` (on air: ${p.current})` : ""}`,
   )
-  return lines.join("\n")
+  return [...lines, ...describeRun(state)].join("\n")
 }
 
 export const USAGE = `npm run session -- <command>
@@ -82,6 +90,7 @@ export const USAGE = `npm run session -- <command>
   task start | pause      Time each task, LiveSplit style
   task done <n>           Check one off and split (also: undo <n>, rm <n>, clear)
   task load <file>        Replace the tasks with a JSON list or a plan's tasks
+  splits save | discard   Keep or drop the attempt that just finished or reset
   timer <minutes> [label] Start a countdown (timer stop to cancel)
   break [minutes]         Start a break countdown (default 5)
   predict <text>          Put a prediction on the air

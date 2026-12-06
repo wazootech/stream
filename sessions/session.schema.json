@@ -7,7 +7,14 @@
   "additionalProperties": false,
   "required": ["goal"],
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "description": "Names the splits file that keeps this route's times: splits/<id>.splits.json. Left out, the plan's file name is used.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
     "title": {
       "description": "Replaces the stream title. Left out, the current title stays.",
       "type": "string",
@@ -22,9 +29,7 @@
     },
     "tasks": {
       "description": "The checklist, in order. Each one gets its own split.",
-      "type": "array",
-      "maxItems": 30,
-      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+      "$ref": "#/$defs/tasks"
     },
     "timer": {
       "description": "A countdown to start as the plan loads.",
@@ -32,7 +37,11 @@
       "additionalProperties": false,
       "required": ["minutes"],
       "properties": {
-        "minutes": { "type": "number", "exclusiveMinimum": 0, "maximum": 1440 },
+        "minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1440
+        },
         "label": {
           "description": "Shown next to the clock. Defaults to Focus.",
           "type": "string",
@@ -40,6 +49,40 @@
           "maxLength": 200
         }
       }
+    }
+  },
+  "$defs": {
+    "tasks": {
+      "description": "A list of tasks. A task-only file for `task load` is this list on its own.",
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    },
+    "task": {
+      "description": "A task: its name as text, or an object with a name.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/taskName"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/taskName"
+            }
+          }
+        }
+      ]
+    },
+    "taskName": {
+      "description": "Shown on the checklist and matched to the splits file's segment names.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
     }
   }
 }

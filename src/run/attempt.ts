@@ -1,0 +1,61 @@
+import { credit, currentIndex } from "../splits.ts"
+import type { State, Task } from "../state.ts"
+import { attemptSplits, outcome } from "./times.ts"
+import type { PendingAttempt } from "./types.ts"
+
+/** Whether an attempt is being run right now. */
+export const running = (state: State): boolean => state.run.started !== null
+
+/** Starts an attempt at the first `task start` of a route that has a splits file name. */
+export function beginAttempt(state: State, now: number): State {
+  if (state.run.id === null || running(state)) return state
+  return { ...state, run: { ...state.run, started: now } }
+}
+
+/** Checking off task `i` in a run skips every open task before it, as LiveSplit does. */
+export function skipBefore(tasks: Task[], i: number): Task[] {
+  return tasks.map((t, j) =>
+    j < i && !t.done ? { ...t, done: true, skipped: true } : t,
+  )
+}
+
+/**
+ * Ends the running attempt, finished when no task is left open, and keeps it as
+ * pending until it is saved or discarded. The running split is credited first.
+ */
+export function endAttempt(state: State, now: number): State {
+  const { id, started, comparison } = state.run
+  if (started === null || id === null) return state
+  const tasks = credit(state, currentIndex(state.tasks), now)
+  const splits = attemptSplits(tasks)
+  const finished = tasks.length > 0 && currentIndex(tasks) < 0
+  const ms = finished ? (splits.at(-1) ?? null) : null
+  const total = tasks.reduce((sum, t) => sum + t.ms, 0)
+  const names = tasks.map((t) => t.text)
+  const pending: PendingAttempt = {
+    id,
+    started,
+    ended: now,
+    ms,
+    pauseMs: Math.max(0, now - started - total),
+    names,
+    splits,
+    ...outcome(comparison, names, splits, ms),
+  }
+  return {
+    ...state,
+    tasks,
+    splitFrom: null,
+    run: { ...state.run, started: null, pending },
+  }
+}
+
+/** The last task checked off in the run, or -1. */
+export function lastSplit(tasks: Task[]): number {
+  return tasks.findLastIndex((t) => t.done && !t.skipped)
+}
+
+/** Ends any running attempt as a reset, for commands that replace the route. */
+export function keepPending(state: State, now: number): PendingAttempt | null {
+  return endAttempt(state, now).run.pending
+}

@@ -6,17 +6,17 @@ import { defaultState, UsageError } from "./state.ts"
 import { applyTasks, parseTaskList } from "./task-list.ts"
 
 test("a task file is a JSON list, or a plan whose other fields are ignored", () => {
-  assert.deepEqual(parseTaskList('["5-1", " 5-2 "]'), ["5-1", "5-2"])
+  assert.deepEqual(parseTaskList('["5-1", " 5-2 "]'), { tasks: ["5-1", "5-2"] })
   assert.deepEqual(
     parseTaskList('{"goal": "g", "tasks": ["a"], "timer": {"minutes": 1}}'),
-    ["a"],
+    { tasks: ["a"] },
   )
-  assert.deepEqual(parseTaskList('{"tasks": []}'), [])
+  assert.deepEqual(parseTaskList('{"tasks": []}'), { tasks: [] })
   const plan = readFileSync(
     join(import.meta.dirname, "..", "sessions", "public-test.json"),
     "utf8",
   )
-  assert.equal(parseTaskList(plan).length, 8)
+  assert.equal(parseTaskList(plan).tasks.length, 8)
 })
 
 test("bad task files are refused with a reason", () => {

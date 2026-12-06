@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs"
-import { applyCommand, describe, USAGE } from "./commands.ts"
-import { applyPlan, parsePlan } from "./plan.ts"
-import { applyTasks, parseTaskList } from "./task-list.ts"
+import { basename } from "node:path"
+import { describe, USAGE } from "./commands.ts"
+import { defaultSplitsDir } from "./run/file.ts"
+import { loadPlan, loadTasks, runArgv } from "./run/session.ts"
 import { loadState, saveState, UsageError } from "./state.ts"
 import type { CommandResult } from "./state.ts"
 
@@ -20,13 +21,13 @@ function readPlanFile(path: string | undefined, usage: string): string {
 function run(): CommandResult {
   if (argv[0] === "load") {
     const raw = readPlanFile(argv[1], "Usage: load <plan.json>")
-    return applyPlan(loadState(), parsePlan(raw))
+    return loadPlan(loadState(), raw, basename(argv[1]), defaultSplitsDir)
   }
   if (argv[0] === "task" && argv[1] === "load") {
     const raw = readPlanFile(argv[2], "Usage: task load <tasks.json>")
-    return applyTasks(loadState(), parseTaskList(raw))
+    return loadTasks(loadState(), raw, basename(argv[2]), defaultSplitsDir)
   }
-  return applyCommand(loadState(), argv)
+  return runArgv(loadState(), argv, defaultSplitsDir)
 }
 
 if (argv[0] === "help" || argv[0] === "--help" || argv[0] === "-h") {
