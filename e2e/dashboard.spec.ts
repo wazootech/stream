@@ -183,3 +183,26 @@ test("sections follow the layout file, and unknown names are reported", async ({
   expect(unknown).toEqual(["nope"])
   expect(await shown()).toEqual(["tasks", "goal"])
 })
+
+test("a tasks file replaces the tasks only after confirming", async ({ stream }) => {
+  const page = stream.dashboard
+  await send(page, "goal", "Keep this goal")
+  await send(page, "task add", "old task")
+  const file = {
+    name: "tasks.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(["5-1", "5-2", "5-3"])),
+  }
+  const input = page.locator("#tasks-file")
+
+  await input.setInputFiles(file)
+  await expect(page.locator("#tasks-summary")).toHaveText("3 tasks")
+  await page.locator("#tasks-cancel").click()
+  expect(stream.state().tasks.map((task) => task.text)).toEqual(["old task"])
+
+  await input.setInputFiles(file)
+  await page.getByRole("button", { name: "Confirm replace tasks" }).click()
+  await expect(page.locator("#tasks li")).toHaveText([/5-1/, /5-2/, /5-3/])
+  await expect(page.locator("#now-goal")).toHaveText("Keep this goal")
+  await expect(page.locator("#tasks-actions")).toBeHidden()
+})

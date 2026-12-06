@@ -121,3 +121,22 @@ test("a posted plan loads, and a bad one is refused without saving", async (t) =
 
   assert.equal((await post("{}", "http://evil.example")).status, 403)
 })
+
+test("posted tasks replace the list and leave the goal alone", async (t) => {
+  const { send, host, command, stateDir } = await startDashboard(t)
+  await command({ argv: ["goal", "Stay"] })
+  const reply = await send({
+    method: "POST",
+    path: "/api/tasks",
+    headers: { origin: `http://${host}`, "content-type": "application/json" },
+    body: '["x", "y"]',
+  })
+  assert.equal(reply.status, 200, reply.text)
+  assert.equal(JSON.parse(reply.text).message, "Loaded 2 tasks.")
+  const state = loadState(stateDir)
+  assert.equal(state.goal, "Stay")
+  assert.deepEqual(
+    state.tasks.map((task) => task.text),
+    ["x", "y"],
+  )
+})

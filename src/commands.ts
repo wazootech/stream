@@ -81,6 +81,7 @@ export const USAGE = `npm run session -- <command>
   task add <text>         Add a task to the checklist
   task start | pause      Time each task, LiveSplit style
   task done <n>           Check one off and split (also: undo <n>, rm <n>, clear)
+  task load <file>        Replace the tasks with a JSON list or a plan's tasks
   timer <minutes> [label] Start a countdown (timer stop to cancel)
   break [minutes]         Start a break countdown (default 5)
   predict <text>          Put a prediction on the air

@@ -1,9 +1,9 @@
 // @ts-check
 // Buttons carry their session command in data-command; forms append their inputs.
-import { getState, postCommand, postPlan } from "./api.js"
+import { getState, postCommand, postFile } from "./api.js"
 import { wireConfirms } from "./confirm.js"
 import { applyLayout } from "./layout.js"
-import { wirePlan } from "./plan.js"
+import { wireUpload } from "./upload.js"
 import { show } from "./view.js"
 
 const POLL_MS = 2000
@@ -45,10 +45,13 @@ async function run(argv, expect) {
   }
 }
 
-/** @param {string} text */
-async function load(text) {
+/**
+ * @param {"/api/plan" | "/api/tasks"} path
+ * @param {string} text
+ */
+async function upload(path, text) {
   try {
-    const result = await postPlan(text)
+    const result = await postFile(path, text)
     commands++
     show(result, run)
     say(result.message)
@@ -107,7 +110,8 @@ for (const form of document.querySelectorAll("form")) {
 }
 
 wireConfirms()
-wirePlan(load)
+wireUpload("plan", (text) => upload("/api/plan", text))
+wireUpload("tasks", (text) => upload("/api/tasks", text))
 applyLayout().then((problem) => {
   if (!problem) return
   layoutProblem = problem

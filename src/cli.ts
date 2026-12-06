@@ -1,22 +1,32 @@
 import { readFileSync } from "node:fs"
 import { applyCommand, describe, USAGE } from "./commands.ts"
 import { applyPlan, parsePlan } from "./plan.ts"
+import { applyTasks, parseTaskList } from "./task-list.ts"
 import { loadState, saveState, UsageError } from "./state.ts"
 import type { CommandResult } from "./state.ts"
 
 const argv = process.argv.slice(2)
 
-/** `load <file>` reads from disk, so it lives here rather than in the pure reducer. */
-function run(): CommandResult {
-  if (argv[0] !== "load") return applyCommand(loadState(), argv)
-  if (!argv[1]) throw new UsageError("Usage: load <plan.json>")
-  let raw: string
+function readPlanFile(path: string | undefined, usage: string): string {
+  if (!path) throw new UsageError(usage)
   try {
-    raw = readFileSync(argv[1], "utf8")
+    return readFileSync(path, "utf8")
   } catch {
-    throw new UsageError(`Can't read ${argv[1]}.`)
+    throw new UsageError(`Can't read ${path}.`)
   }
-  return applyPlan(loadState(), parsePlan(raw))
+}
+
+/** `load` and `task load` read from disk, so they live here, not in the pure reducer. */
+function run(): CommandResult {
+  if (argv[0] === "load") {
+    const raw = readPlanFile(argv[1], "Usage: load <plan.json>")
+    return applyPlan(loadState(), parsePlan(raw))
+  }
+  if (argv[0] === "task" && argv[1] === "load") {
+    const raw = readPlanFile(argv[2], "Usage: task load <tasks.json>")
+    return applyTasks(loadState(), parseTaskList(raw))
+  }
+  return applyCommand(loadState(), argv)
 }
 
 if (argv[0] === "help" || argv[0] === "--help" || argv[0] === "-h") {

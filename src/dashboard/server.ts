@@ -2,11 +2,17 @@ import { createServer } from "node:http"
 import type { IncomingMessage, Server, ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
 import { overlaysDir, UsageError } from "../state.ts"
-import { parseRequest, runCommand, runPlan, snapshot } from "./api.ts"
+import { parseRequest, runCommand, runPlan, runTasks, snapshot } from "./api.ts"
 import { readBody } from "./body.ts"
 import { checkHost, checkMethod, checkSameOrigin, HttpError } from "./guard.ts"
 import { send, sendJson } from "./reply.ts"
 import { readAsset } from "./static.ts"
+
+/** Endpoints that take a file's text as the body. */
+const UPLOADS = new Map([
+  ["/api/plan", runPlan],
+  ["/api/tasks", runTasks],
+])
 
 /** The only address the dashboard listens on. It is deliberately not an option. */
 export const LOOPBACK = "127.0.0.1"
@@ -20,10 +26,11 @@ async function handle(req: IncomingMessage, res: ServerResponse, stateDir: strin
     const request = parseRequest(await readBody(req))
     return sendJson(res, 200, runCommand(request, stateDir))
   }
-  if (path === "/api/plan") {
+  const upload = UPLOADS.get(path)
+  if (upload) {
     checkMethod(req, "POST")
     checkSameOrigin(req)
-    return sendJson(res, 200, runPlan(await readBody(req), stateDir))
+    return sendJson(res, 200, upload(await readBody(req), stateDir))
   }
   checkMethod(req, "GET")
   if (path === "/api/state") return sendJson(res, 200, snapshot(stateDir))

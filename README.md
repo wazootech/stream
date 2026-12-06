@@ -108,6 +108,11 @@ npm run session -- load sessions/public-test.json
 The dashboard's **Session state** section does the same: pick the file, check the
 summary, then **Confirm load plan**.
 
+To swap only the tasks, keeping the goal, title, and timer, load a file holding a JSON
+list such as `["5-1", "5-2", "5-Castle"]`, or any plan file (only its tasks are used):
+run `npm run session -- task load <file>`, or use the file picker in the dashboard's
+**Tasks** section.
+
 Run `npm run session -- help` for everything. A shell alias like
 `alias session='npm --prefix ~/path/to/stream run --silent session --'` makes it
 `session goal "..."`. The overlays pick up changes within about two seconds.

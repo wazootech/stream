@@ -39,11 +39,12 @@ export function postCommand(argv, expect) {
 }
 
 /**
- * @param {string} text A plan file's contents, sent unchanged.
+ * @param {"/api/plan" | "/api/tasks"} path
+ * @param {string} text A file's contents, sent unchanged.
  * @returns {Promise<CommandResponse>}
  */
-export function postPlan(text) {
-  return request("/api/plan", {
+export function postFile(path, text) {
+  return request(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: text,
