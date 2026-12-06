@@ -2,7 +2,7 @@ import { createServer } from "node:http"
 import type { IncomingMessage, Server, ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
 import { overlaysDir, UsageError } from "../state.ts"
-import { parseRequest, runCommand, snapshot } from "./api.ts"
+import { parseRequest, runCommand, runPlan, snapshot } from "./api.ts"
 import { readBody } from "./body.ts"
 import { checkHost, checkMethod, checkSameOrigin, HttpError } from "./guard.ts"
 import { send, sendJson } from "./reply.ts"
@@ -19,6 +19,11 @@ async function handle(req: IncomingMessage, res: ServerResponse, stateDir: strin
     checkSameOrigin(req)
     const request = parseRequest(await readBody(req))
     return sendJson(res, 200, runCommand(request, stateDir))
+  }
+  if (path === "/api/plan") {
+    checkMethod(req, "POST")
+    checkSameOrigin(req)
+    return sendJson(res, 200, runPlan(await readBody(req), stateDir))
   }
   checkMethod(req, "GET")
   if (path === "/api/state") return sendJson(res, 200, snapshot(stateDir))
