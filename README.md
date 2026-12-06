@@ -105,7 +105,7 @@ the session first.
 npm run session -- load sessions/public-test.json
 ```
 
-The dashboard's **Session plan** control does the same: pick the file, check the
+The dashboard's **Session state** section does the same: pick the file, check the
 summary, then **Confirm load plan**.
 
 Run `npm run session -- help` for everything. A shell alias like
