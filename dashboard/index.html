@@ -104,10 +104,10 @@
         </form>
       </section>
 
-      <section data-section="tasks">
+      <section data-section="segments">
         <h2>Tasks</h2>
         <p class="hint" id="run-info" hidden></p>
-        <ul class="tasks" id="tasks"></ul>
+        <ul class="segments" id="segments"></ul>
         <div class="pair">
           <button type="button" id="split-start" data-command="task start">
             Start splits
@@ -122,15 +122,15 @@
         </form>
         <input
           type="file"
-          id="tasks-file"
+          id="segments-file"
           accept=".json,application/json"
           aria-label="Tasks file"
           title="A JSON list of tasks, or a plan file. Replaces the tasks; goal and timer stay."
         />
-        <p class="now" id="tasks-summary"></p>
-        <div class="pair" id="tasks-actions" hidden>
-          <button type="button" id="tasks-cancel">Cancel</button>
-          <button type="button" class="danger" id="tasks-load">
+        <p class="now" id="segments-summary"></p>
+        <div class="pair" id="segments-actions" hidden>
+          <button type="button" id="segments-cancel">Cancel</button>
+          <button type="button" class="danger" id="segments-load">
             Confirm replace tasks
           </button>
         </div>

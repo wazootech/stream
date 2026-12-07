@@ -27,9 +27,9 @@
       "minLength": 1,
       "maxLength": 200
     },
-    "tasks": {
+    "segments": {
       "description": "The checklist, in order. Each one gets its own split.",
-      "$ref": "#/$defs/tasks"
+      "$ref": "#/$defs/segments"
     },
     "timer": {
       "description": "A countdown to start as the plan loads.",
@@ -52,19 +52,19 @@
     }
   },
   "$defs": {
-    "tasks": {
-      "description": "A list of tasks. A task-only file for `task load` is this list on its own.",
+    "segments": {
+      "description": "A list of segments, which people see as tasks. A file for `task load` may be this list on its own.",
       "type": "array",
       "maxItems": 30,
       "items": {
-        "$ref": "#/$defs/task"
+        "$ref": "#/$defs/segment"
       }
     },
-    "task": {
-      "description": "A task: its name as text, or an object with a name.",
+    "segment": {
+      "description": "A segment: its name as text, or an object with a name.",
       "oneOf": [
         {
-          "$ref": "#/$defs/taskName"
+          "$ref": "#/$defs/segmentName"
         },
         {
           "type": "object",
@@ -72,13 +72,13 @@
           "required": ["name"],
           "properties": {
             "name": {
-              "$ref": "#/$defs/taskName"
+              "$ref": "#/$defs/segmentName"
             }
           }
         }
       ]
     },
-    "taskName": {
+    "segmentName": {
       "description": "Shown on the checklist and matched to the splits file's segment names.",
       "type": "string",
       "minLength": 1,

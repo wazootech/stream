@@ -66,14 +66,14 @@ h2 {
   transition: width 0.25s linear;
 }
 
-.tasks {
+.segments {
   list-style: none;
   padding: 0;
   display: grid;
   gap: 8px;
 }
 
-.tasks li {
+.segments li {
   display: grid;
   grid-template-columns: 3ch 1fr; /* "[x]" is three monospace cells */
   gap: 10px;
@@ -81,18 +81,18 @@ h2 {
   line-height: 1.35;
 }
 
-.tasks li::before {
+.segments li::before {
   content: "[ ]";
   white-space: nowrap;
   color: var(--muted);
 }
 
-.tasks li.done {
+.segments li.done {
   color: var(--muted);
   text-decoration: line-through;
 }
 
-.tasks li.done::before {
+.segments li.done::before {
   content: "[x]";
   color: var(--accent);
 }

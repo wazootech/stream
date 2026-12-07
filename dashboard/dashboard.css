@@ -150,26 +150,26 @@ button.danger {
 }
 
 /* The [ ] and [x] marks come from session.css. */
-.tasks li {
+.segments li {
   grid-template-columns: 3ch minmax(0, 1fr) auto auto;
   align-items: center;
 }
 
-.tasks li.empty {
+.segments li.empty {
   grid-template-columns: 3ch minmax(0, 1fr);
 }
 
-.tasks .toggle {
+.segments .toggle {
   text-align: left;
   overflow-wrap: anywhere;
 }
 
-.tasks li.done .toggle {
+.segments li.done .toggle {
   color: var(--muted);
   text-decoration: line-through;
 }
 
-.tasks li.skipped .toggle {
+.segments li.skipped .toggle {
   font-style: italic;
 }
 
@@ -216,7 +216,7 @@ pre {
   overflow-wrap: anywhere;
 }
 
-.tasks li.skipped::before {
+.segments li.skipped::before {
   content: "[-]";
 }
 

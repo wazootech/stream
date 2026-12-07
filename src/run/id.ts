@@ -4,7 +4,7 @@ import { basename } from "node:path"
 export const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 
 /**
- * The splits file name for a plan or task file, from its file name: the stem with
+ * The splits file name for a plan or segment file, from its file name: the stem with
  * anything unsafe turned into dashes. Null when nothing usable is left.
  */
 export function idFromFileName(name: string | null | undefined): string | null {

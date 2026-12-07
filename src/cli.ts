@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { basename } from "node:path"
 import { describe, USAGE } from "./commands.ts"
 import { defaultSplitsDir } from "./run/file.ts"
-import { loadPlan, loadTasks, runArgv } from "./run/session.ts"
+import { loadPlan, loadSegments, runArgv } from "./run/session.ts"
 import { loadState, saveState, UsageError } from "./state.ts"
 import type { CommandResult } from "./state.ts"
 
@@ -25,7 +25,7 @@ function run(): CommandResult {
   }
   if (argv[0] === "task" && argv[1] === "load") {
     const raw = readPlanFile(argv[2], "Usage: task load <tasks.json>")
-    return loadTasks(loadState(), raw, basename(argv[2]), defaultSplitsDir)
+    return loadSegments(loadState(), raw, basename(argv[2]), defaultSplitsDir)
   }
   return runArgv(loadState(), argv, defaultSplitsDir)
 }

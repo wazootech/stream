@@ -10,8 +10,8 @@ export interface SessionPlan {
   /** Replaces the stream title. Left out, the current title stays. */
   title?: string
   goal: string
-  /** Task names, in order. The file may give each as text or as `{ "name": ... }`. */
-  tasks: string[]
+  /** Segment names, in order. The file may give each as text or as `{ "name": ... }`. */
+  segments: string[]
   /** Names the splits file, `splits/<id>.splits.json`. Defaults to the file name. */
   id?: string
   /** A countdown to start as the plan loads. */
@@ -25,9 +25,9 @@ export interface PlanTimer {
 }
 
 /** Limits that keep a plan inside the dashboard's request-size cap. */
-export const PLAN_LIMITS = { tasks: 30, taskText: 80, text: 200, minutes: 1440 }
+export const PLAN_LIMITS = { segments: 30, segmentName: 80, text: 200, minutes: 1440 }
 
-const KEYS = new Set(["$schema", "id", "title", "goal", "tasks", "timer"])
+const KEYS = new Set(["$schema", "id", "title", "goal", "segments", "timer"])
 
 function text(value: unknown, what: string, max: number): string {
   if (typeof value !== "string" || !value.trim()) {
@@ -39,24 +39,26 @@ function text(value: unknown, what: string, max: number): string {
   return value.trim()
 }
 
-/** A task is its name as text, or an object `{ "name": ... }`. */
-function taskName(task: unknown, i: number): string {
-  if (typeof task !== "object" || task === null || Array.isArray(task)) {
-    return text(task, `tasks[${i}]`, PLAN_LIMITS.taskText)
+/** A segment is its name as text, or an object `{ "name": ... }`. */
+function segmentName(segment: unknown, i: number): string {
+  if (typeof segment !== "object" || segment === null || Array.isArray(segment)) {
+    return text(segment, `segments[${i}]`, PLAN_LIMITS.segmentName)
   }
-  const { name, ...rest } = task as Record<string, unknown>
+  const { name, ...rest } = segment as Record<string, unknown>
   const extra = Object.keys(rest)[0]
   if (extra !== undefined)
-    throw new UsageError(`Plan: unknown key "tasks[${i}].${extra}".`)
-  return text(name, `tasks[${i}].name`, PLAN_LIMITS.taskText)
+    throw new UsageError(`Plan: unknown key "segments[${i}].${extra}".`)
+  return text(name, `segments[${i}].name`, PLAN_LIMITS.segmentName)
 }
 
-/** Checks a list of tasks against the plan limits and returns their names. */
-export function parseTasks(value: unknown): string[] {
-  if (!Array.isArray(value) || value.length > PLAN_LIMITS.tasks) {
-    throw new UsageError(`Plan: "tasks" must be a list of up to ${PLAN_LIMITS.tasks}.`)
+/** Checks a list of segments against the plan limits and returns their names. */
+export function parseSegments(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > PLAN_LIMITS.segments) {
+    throw new UsageError(
+      `Plan: "segments" must be a list of up to ${PLAN_LIMITS.segments}.`,
+    )
   }
-  return value.map(taskName)
+  return value.map(segmentName)
 }
 
 /** Checks a plan's optional `id`, which names its splits file. */
@@ -110,7 +112,7 @@ export function parsePlan(raw: string): SessionPlan {
   const fields = planFields(raw)
   const plan: SessionPlan = {
     goal: text(fields.goal, "goal", PLAN_LIMITS.text),
-    tasks: parseTasks(fields.tasks ?? []),
+    segments: parseSegments(fields.segments ?? []),
   }
   if (fields.title !== undefined)
     plan.title = text(fields.title, "title", PLAN_LIMITS.text)
@@ -133,7 +135,7 @@ export function applyPlan(
     ...defaultState(),
     title: plan.title ?? state.title,
     goal: plan.goal,
-    tasks: plan.tasks.map((task) => ({ text: task, done: false, ms: 0 })),
+    segments: plan.segments.map((segment) => ({ name: segment, done: false, ms: 0 })),
     run: { ...defaultRun(), id: plan.id ?? null, pending: keepPending(state, now) },
     updatedAt: now,
   }
@@ -141,6 +143,6 @@ export function applyPlan(
     ? timerCommand(fresh, [String(plan.timer.minutes), plan.timer.label ?? ""], now)
         .state
     : fresh
-  const count = plan.tasks.length === 1 ? "1 task" : `${plan.tasks.length} tasks`
+  const count = plan.segments.length === 1 ? "1 task" : `${plan.segments.length} tasks`
   return { state: timed, message: `Loaded plan: ${plan.goal} (${count})` }
 }

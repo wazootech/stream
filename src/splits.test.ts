@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { applyCommand } from "./commands.ts"
-import { formatSplit, taskMs } from "./splits.ts"
+import { formatSplit, segmentMs } from "./splits.ts"
 import { defaultState, loadState, statePaths } from "./state.ts"
 import type { State } from "./state.ts"
 
@@ -18,14 +18,14 @@ function three(): State {
   return state
 }
 const times = (state: State, seconds: number) =>
-  state.tasks.map((_, i) => taskMs(state, i, seconds * SEC) / SEC)
+  state.segments.map((_, i) => segmentMs(state, i, seconds * SEC) / SEC)
 
 test("nothing is timed until the splits start", () => {
   const state = at(three(), 50, "task", "done", "1")
   assert.deepEqual(times(state, 90), [0, 0, 0])
 })
 
-test("each finished task keeps the time since the last split", () => {
+test("each finished segment keeps the time since the last split", () => {
   let state = at(three(), 100, "task", "start")
   assert.deepEqual(times(state, 130), [30, 0, 0])
   state = at(state, 160, "task", "done", "1")
@@ -45,7 +45,7 @@ test("paused time is not counted", () => {
   assert.deepEqual(times(state, 510), [30, 0, 0])
 })
 
-test("reopening or removing a task keeps time where it was spent", () => {
+test("reopening or removing a segment keeps time where it was spent", () => {
   let state = at(three(), 0, "task", "start")
   state = at(state, 10, "task", "done", "1")
   state = at(state, 25, "task", "undo", "1")
@@ -67,12 +67,12 @@ test("formatSplit switches to hours", () => {
   assert.equal(formatSplit(3_661_000), "1:01:01")
 })
 
-test("tasks saved before splits load with no time", (t) => {
+test("segments saved before splits load with no time", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "stream-splits-"))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
-  const old = { tasks: [{ text: "old", done: false }] }
+  const old = { segments: [{ name: "old", done: false }] }
   writeFileSync(statePaths(dir).json, JSON.stringify(old))
   const state = loadState(dir)
-  assert.equal(state.tasks[0].ms, 0)
+  assert.equal(state.segments[0].ms, 0)
   assert.equal(state.splitFrom, null)
 })

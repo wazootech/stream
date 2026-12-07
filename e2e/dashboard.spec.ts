@@ -14,7 +14,7 @@ test("setting the goal and title saves them and shows them", async ({ stream }) 
   })
 })
 
-test("tasks are added, split, paused, reopened, and removed", async ({ stream }) => {
+test("segments are added, split, paused, reopened, and removed", async ({ stream }) => {
   const page = stream.dashboard
   await send(page, "task add", "first")
   await send(page, "task add", "second")
@@ -25,21 +25,21 @@ test("tasks are added, split, paused, reopened, and removed", async ({ stream })
 
   const first = page.getByRole("button", { name: "first", exact: true })
   await first.click()
-  await expect(page.locator("#tasks li.done")).toHaveText(/first/)
-  expect(stream.state().tasks[0].ms).toBeGreaterThan(0)
+  await expect(page.locator("#segments li.done")).toHaveText(/first/)
+  expect(stream.state().segments[0].ms).toBeGreaterThan(0)
 
   await page.getByRole("button", { name: "Pause" }).click()
   await expect.poll(() => stream.state().splitFrom).toBeNull()
   await expect(page.getByRole("button", { name: "Resume splits" })).toBeEnabled()
 
   await first.click()
-  await expect(page.locator("#tasks li.done")).toHaveCount(0)
+  await expect(page.locator("#segments li.done")).toHaveCount(0)
   await page.getByRole("button", { name: "Remove task 1" }).click()
-  await expect(page.locator("#tasks li")).toHaveText([/second/])
-  expect(stream.state().tasks.map((task) => task.text)).toEqual(["second"])
+  await expect(page.locator("#segments li")).toHaveText([/second/])
+  expect(stream.state().segments.map((segment) => segment.name)).toEqual(["second"])
 })
 
-test("clearing tasks needs a confirmation", async ({ stream }) => {
+test("clearing segments needs a confirmation", async ({ stream }) => {
   const page = stream.dashboard
   await send(page, "task add", "keep me")
   const clear = page.getByRole("button", { name: "Clear tasks", exact: true })
@@ -49,12 +49,12 @@ test("clearing tasks needs a confirmation", async ({ stream }) => {
   await clear.click()
   await page.getByRole("button", { name: "Cancel" }).click()
   await expect(confirm).toBeHidden()
-  expect(stream.state().tasks).toHaveLength(1)
+  expect(stream.state().segments).toHaveLength(1)
 
   await clear.click()
   await confirm.click()
-  await expect(page.locator("#tasks li")).toHaveText("No tasks yet.")
-  expect(stream.state().tasks).toEqual([])
+  await expect(page.locator("#segments li")).toHaveText("No tasks yet.")
+  expect(stream.state().segments).toEqual([])
 })
 
 test("a double click on reset backs out instead of resetting", async ({ stream }) => {
@@ -138,18 +138,18 @@ test("typing ahead of a slow save is not wiped", async ({ stream }) => {
   await send(page, "task add", "first")
   await input.fill("second")
   release()
-  await expect(page.locator("#tasks li")).toHaveText([/first/])
+  await expect(page.locator("#segments li")).toHaveText([/first/])
   await expect(input).toHaveValue("second")
 })
 
 test("a plan file loads only after confirming", async ({ stream }) => {
   const page = stream.dashboard
-  await send(page, "task add", "old task")
+  await send(page, "task add", "old segment")
   const file = {
     name: "plan.json",
     mimeType: "application/json",
     buffer: Buffer.from(
-      JSON.stringify({ goal: "Planned goal", tasks: ["one", "two"] }),
+      JSON.stringify({ goal: "Planned goal", segments: ["one", "two"] }),
     ),
   }
   const input = page.locator("#plan-file")
@@ -157,12 +157,14 @@ test("a plan file loads only after confirming", async ({ stream }) => {
   await input.setInputFiles(file)
   await expect(page.locator("#plan-summary")).toHaveText("Planned goal: 2 tasks")
   await page.locator("#plan-cancel").click()
-  expect(stream.state().tasks.map((task) => task.text)).toEqual(["old task"])
+  expect(stream.state().segments.map((segment) => segment.name)).toEqual([
+    "old segment",
+  ])
 
   await input.setInputFiles(file)
   await page.getByRole("button", { name: "Confirm load plan" }).click()
   await expect(page.locator("#now-goal")).toHaveText("Planned goal")
-  await expect(page.locator("#tasks li")).toHaveText([/one/, /two/])
+  await expect(page.locator("#segments li")).toHaveText([/one/, /two/])
   await expect(page.locator("#plan-actions")).toBeHidden()
 })
 
@@ -181,31 +183,35 @@ test("sections follow the layout file, and unknown names are reported", async ({
     // The page's own module, loaded by URL in the browser.
     const url = "/layout.js"
     const { arrange } = (await import(url)) as typeof import("../dashboard/layout.js")
-    return arrange(["tasks", "nope", "goal"])
+    return arrange(["segments", "nope", "goal"])
   })
   expect(unknown).toEqual(["nope"])
-  expect(await shown()).toEqual(["tasks", "goal"])
+  expect(await shown()).toEqual(["segments", "goal"])
 })
 
-test("a tasks file replaces the tasks only after confirming", async ({ stream }) => {
+test("a segments file replaces the segments only after confirming", async ({
+  stream,
+}) => {
   const page = stream.dashboard
   await send(page, "goal", "Keep this goal")
-  await send(page, "task add", "old task")
+  await send(page, "task add", "old segment")
   const file = {
-    name: "tasks.json",
+    name: "segments.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(["5-1", "5-2", "5-3"])),
   }
-  const input = page.locator("#tasks-file")
+  const input = page.locator("#segments-file")
 
   await input.setInputFiles(file)
-  await expect(page.locator("#tasks-summary")).toHaveText("3 tasks")
-  await page.locator("#tasks-cancel").click()
-  expect(stream.state().tasks.map((task) => task.text)).toEqual(["old task"])
+  await expect(page.locator("#segments-summary")).toHaveText("3 tasks")
+  await page.locator("#segments-cancel").click()
+  expect(stream.state().segments.map((segment) => segment.name)).toEqual([
+    "old segment",
+  ])
 
   await input.setInputFiles(file)
   await page.getByRole("button", { name: "Confirm replace tasks" }).click()
-  await expect(page.locator("#tasks li")).toHaveText([/5-1/, /5-2/, /5-3/])
+  await expect(page.locator("#segments li")).toHaveText([/5-1/, /5-2/, /5-3/])
   await expect(page.locator("#now-goal")).toHaveText("Keep this goal")
-  await expect(page.locator("#tasks-actions")).toBeHidden()
+  await expect(page.locator("#segments-actions")).toBeHidden()
 })

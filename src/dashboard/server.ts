@@ -3,7 +3,7 @@ import type { IncomingMessage, Server, ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
 import { defaultSplitsDir } from "../run/file.ts"
 import { overlaysDir, UsageError } from "../state.ts"
-import { parseRequest, runCommand, runPlan, runTasks, snapshot } from "./api.ts"
+import { parseRequest, runCommand, runPlan, runSegments, snapshot } from "./api.ts"
 import type { Dirs } from "./api.ts"
 import { readBody } from "./body.ts"
 import { checkHost, checkMethod, checkSameOrigin, HttpError } from "./guard.ts"
@@ -13,7 +13,7 @@ import { readAsset } from "./static.ts"
 /** Endpoints that take a file's text as the body and its file name as `?name=`. */
 const UPLOADS = new Map([
   ["/api/plan", runPlan],
-  ["/api/tasks", runTasks],
+  ["/api/segments", runSegments],
 ])
 
 /** The only address the dashboard listens on. It is deliberately not an option. */

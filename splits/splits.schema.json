@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/wazootech/stream/blob/main/splits/splits.schema.json",
   "title": "Splits",
-  "description": "A route's attempts, PB, best segments, and history, written by `splits save` or the dashboard. A simplified livesplit-core Run. Times are milliseconds of wall-clock time with paused time left out. Segments match the plan's tasks by position.",
+  "description": "A route's attempts, PB, best segments, and history, written by `splits save` or the dashboard. A simplified livesplit-core Run. Times are milliseconds of wall-clock time with paused time left out. Segments match the plan's segments by position.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "attempts", "segments"],

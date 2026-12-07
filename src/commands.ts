@@ -3,12 +3,12 @@ import { alertCommand } from "./commands/alerts.ts"
 import { chatCommand } from "./commands/chat.ts"
 import { musicCommand } from "./commands/music.ts"
 import { predictCommand } from "./commands/predict.ts"
-import { taskCommand } from "./commands/tasks.ts"
+import { segmentCommand } from "./commands/segments.ts"
 import { breakCommand, timerCommand } from "./commands/timer.ts"
 import { keepPending, running } from "./run/attempt.ts"
 import { describeRun } from "./run/describe.ts"
 import { defaultRun } from "./run/types.ts"
-import { formatSplit, taskMs } from "./splits.ts"
+import { formatSplit, segmentMs } from "./splits.ts"
 import { defaultState, formatClock, remainingMs, UsageError } from "./state.ts"
 import type { CommandResult, State } from "./state.ts"
 
@@ -29,7 +29,7 @@ export function applyCommand(
       return { state: { ...state, goal }, message: `Goal: ${goal}` }
     }
     case "task":
-      return taskCommand(state, rest, now)
+      return segmentCommand(state, rest, now)
     case "timer":
       return timerCommand(state, rest, now)
     case "break":
@@ -62,12 +62,12 @@ export function applyCommand(
 
 export function describe(state: State, now = Date.now()): string {
   const lines = [`Title: ${state.title}`, `Goal: ${state.goal || "(none)"}`]
-  if (state.tasks.length === 0) lines.push("Tasks: (none)")
+  if (state.segments.length === 0) lines.push("Tasks: (none)")
   else {
     lines.push("Tasks:")
-    state.tasks.forEach((t, i) =>
+    state.segments.forEach((s, i) =>
       lines.push(
-        `  ${i + 1}. [${t.done ? "x" : " "}] ${t.text} ${formatSplit(taskMs(state, i, now))}`,
+        `  ${i + 1}. [${s.done ? "x" : " "}] ${s.name} ${formatSplit(segmentMs(state, i, now))}`,
       ),
     )
   }

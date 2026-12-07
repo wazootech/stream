@@ -2,7 +2,7 @@
   "$schema": "./session.schema.json",
   "title": "Wazoo Live: public test",
   "goal": "Public test: live chat, commands, and alerts",
-  "tasks": [
+  "segments": [
     "Camera and mic check on Main",
     "YouTube chat dock shows chat in OBS",
     "On-screen chat shows a real message",

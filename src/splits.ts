@@ -1,22 +1,22 @@
-import type { State, Task } from "./state.ts"
+import type { State, Segment } from "./state.ts"
 
-/** The task being timed: the first one not done, or -1. */
-export function currentIndex(tasks: Task[]): number {
-  return tasks.findIndex((task) => !task.done)
+/** The segment being timed: the first one not done, or -1. */
+export function currentIndex(segments: Segment[]): number {
+  return segments.findIndex((segment) => !segment.done)
 }
 
-/** Time spent on a task, including the running split if it is the current one. */
-export function taskMs(state: State, index: number, now = Date.now()): number {
-  const running = state.splitFrom !== null && index === currentIndex(state.tasks)
+/** Time spent on a segment, including the running split if it is the current one. */
+export function segmentMs(state: State, index: number, now = Date.now()): number {
+  const running = state.splitFrom !== null && index === currentIndex(state.segments)
   const extra = running ? Math.max(0, now - (state.splitFrom as number)) : 0
-  return (state.tasks[index]?.ms ?? 0) + extra
+  return (state.segments[index]?.ms ?? 0) + extra
 }
 
-/** Adds the running time to one task and leaves the others alone. */
-export function credit(state: State, index: number, now: number): Task[] {
-  if (state.splitFrom === null || index < 0) return state.tasks
+/** Adds the running time to one segment and leaves the others alone. */
+export function credit(state: State, index: number, now: number): Segment[] {
+  if (state.splitFrom === null || index < 0) return state.segments
   const spent = Math.max(0, now - state.splitFrom)
-  return state.tasks.map((t, i) => (i === index ? { ...t, ms: t.ms + spent } : t))
+  return state.segments.map((t, i) => (i === index ? { ...t, ms: t.ms + spent } : t))
 }
 
 /** `m:ss`, or `h:mm:ss` from an hour up. */

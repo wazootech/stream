@@ -17,23 +17,23 @@
   /** @type {import("../src/state.ts").State | null} */
   let state = null
 
-  /** @param {import("../src/state.ts").Task[]} tasks */
-  function renderTasks(tasks) {
-    const ul = $("tasks")
+  /** @param {import("../src/state.ts").Segment[]} segments */
+  function renderSegments(segments) {
+    const ul = $("segments")
     ul.replaceChildren()
-    for (const task of tasks) {
+    for (const segment of segments) {
       const li = document.createElement("li")
-      li.className = task.done ? "done" : ""
-      const text = document.createElement("span")
-      text.textContent = task.text
-      li.append(text)
+      li.className = segment.done ? "done" : ""
+      const label = document.createElement("span")
+      label.textContent = segment.name
+      li.append(label)
       ul.append(li)
     }
   }
 
   function render() {
     $("title").textContent = state?.title || "Wazoo Live"
-    const tasks = state?.tasks ?? []
+    const segments = state?.segments ?? []
     const hasTimer = !!state?.timer
     // Music plays on the waiting and break scenes, so only they show it.
     const track = state?.music
@@ -44,8 +44,8 @@
       $("headline").textContent = "Starting soon"
       $("subline").textContent = state?.goal || ""
       $("list-title").textContent = "Today's tasks"
-      renderTasks(tasks)
-      $("list").hidden = tasks.length === 0
+      renderSegments(segments)
+      $("list").hidden = segments.length === 0
       $("clock").hidden = !hasTimer
     } else {
       $("headline").textContent = "Break"

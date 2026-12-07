@@ -39,7 +39,7 @@ export function postCommand(argv, expect) {
 }
 
 /**
- * @param {"/api/plan" | "/api/tasks"} path
+ * @param {"/api/plan" | "/api/segments"} path
  * @param {string} text A file's contents, sent unchanged.
  * @param {string} name The file's name, which names its splits file.
  * @returns {Promise<CommandResponse>}

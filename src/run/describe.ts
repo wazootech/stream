@@ -29,7 +29,7 @@ export function describeRun(state: State): string[] {
   const { id, comparison, pending } = state.run
   const lines: string[] = []
   if (id !== null) {
-    const names = state.tasks.map((t) => t.text)
+    const names = state.segments.map((t) => t.name)
     const best = sumOfBest(comparison)
     const notes = [
       running(state) && "attempt running",

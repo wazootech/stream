@@ -6,12 +6,13 @@ import { expire } from "./retention.ts"
 import { defaultRun } from "./run/types.ts"
 import type { RunState } from "./run/types.ts"
 
-export interface Task {
-  text: string
+/** One step of the route, as LiveSplit calls it. People see these as "Tasks". */
+export interface Segment {
+  name: string
   done: boolean
   /** Time spent on it so far, not counting a running split. */
   ms: number
-  /** Passed over in a run: a later task was checked off while this one was open. */
+  /** Passed over in a run: a later segment was checked off while this one was open. */
   skipped?: boolean
 }
 
@@ -55,8 +56,8 @@ export interface ChatLine {
 export interface State {
   title: string
   goal: string
-  tasks: Task[]
-  /** When the running task split began, or null while splits are stopped. */
+  segments: Segment[]
+  /** When the running segment's split began, or null while splits are stopped. */
   splitFrom: number | null
   timer: Timer | null
   predictions: Predictions
@@ -95,7 +96,7 @@ export function defaultState(): State {
   return {
     title: BRAND.defaultTitle,
     goal: "",
-    tasks: [],
+    segments: [],
     splitFrom: null,
     timer: null,
     predictions: { current: null, hits: 0, total: 0 },
@@ -115,7 +116,10 @@ export function loadState(dir: string = overlaysDir): State {
   const loaded: State = {
     ...base,
     ...saved,
-    tasks: (saved.tasks ?? base.tasks).map((task) => ({ ...task, ms: task.ms ?? 0 })),
+    segments: (saved.segments ?? base.segments).map((segment) => ({
+      ...segment,
+      ms: segment.ms ?? 0,
+    })),
     predictions: { ...base.predictions, ...saved.predictions },
     run: { ...base.run, ...saved.run },
   }

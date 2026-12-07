@@ -1,6 +1,6 @@
 import { describe } from "../commands.ts"
 import { pendingSummary } from "../run/describe.ts"
-import { loadPlan, loadTasks, runArgv } from "../run/session.ts"
+import { loadPlan, loadSegments, runArgv } from "../run/session.ts"
 import { loadState, saveState } from "../state.ts"
 import type { CommandResult, State } from "../state.ts"
 import { HttpError } from "./guard.ts"
@@ -71,8 +71,8 @@ export function runCommand(
   { stateDir, splitsDir }: Dirs,
 ): CommandResponse {
   const current = loadState(stateDir)
-  // The terminal can renumber tasks between two refreshes of the page.
-  if (expect !== undefined && current.tasks[Number(argv[2]) - 1]?.text !== expect) {
+  // The terminal can renumber segments between two refreshes of the page.
+  if (expect !== undefined && current.segments[Number(argv[2]) - 1]?.name !== expect) {
     throw new HttpError(409, "The task list changed. Check it and try again.")
   }
   const result = runArgv(current, argv, splitsDir)
@@ -89,12 +89,12 @@ export function runPlan(raw: string, name: string | null, dirs: Dirs): CommandRe
   return saved(result, dirs.stateDir)
 }
 
-/** Replaces the tasks from a posted file: a JSON list, or a plan's tasks. */
-export function runTasks(
+/** Replaces the segments from a posted file: a JSON list, or a plan's segments. */
+export function runSegments(
   raw: string,
   name: string | null,
   dirs: Dirs,
 ): CommandResponse {
-  const result = loadTasks(loadState(dirs.stateDir), raw, name, dirs.splitsDir)
+  const result = loadSegments(loadState(dirs.stateDir), raw, name, dirs.splitsDir)
   return saved(result, dirs.stateDir)
 }

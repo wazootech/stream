@@ -46,7 +46,7 @@ async function run(argv, expect) {
 }
 
 /**
- * @param {"/api/plan" | "/api/tasks"} path
+ * @param {"/api/plan" | "/api/segments"} path
  * @param {string} text
  * @param {string} name
  */
@@ -112,7 +112,7 @@ for (const form of document.querySelectorAll("form")) {
 
 wireConfirms()
 wireUpload("plan", (text, name) => upload("/api/plan", text, name))
-wireUpload("tasks", (text, name) => upload("/api/tasks", text, name))
+wireUpload("segments", (text, name) => upload("/api/segments", text, name))
 applyLayout().then((problem) => {
   if (!problem) return
   layoutProblem = problem
