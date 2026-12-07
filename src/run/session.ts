@@ -4,7 +4,7 @@ import { applyPlan, parsePlan } from "../plan.ts"
 import { formatSplit } from "../splits.ts"
 import { UsageError } from "../state.ts"
 import type { CommandResult, State } from "../state.ts"
-import { applyTasks, parseTaskList } from "../task-list.ts"
+import { applySegments, parseSegmentList } from "../segment-list.ts"
 import { splitsPath } from "./describe.ts"
 import { readSplits, withComparison, writeSplits } from "./file.ts"
 import { idFromFileName } from "./id.ts"
@@ -69,9 +69,14 @@ export function loadPlan(state: State, raw: string, name: string | null, dir: st
   return compared(applyPlan(state, { ...plan, id }), dir)
 }
 
-/** Loads the tasks from a file's text: a JSON list, or a plan's tasks. */
-export function loadTasks(state: State, raw: string, name: string | null, dir: string) {
-  const list = parseTaskList(raw)
+/** Loads the segments from a file's text: a JSON list, or a plan's segments. */
+export function loadSegments(
+  state: State,
+  raw: string,
+  name: string | null,
+  dir: string,
+) {
+  const list = parseSegmentList(raw)
   const id = list.id ?? idFromFileName(name)
-  return compared(applyTasks(state, list.tasks, id), dir)
+  return compared(applySegments(state, list.segments, id), dir)
 }

@@ -1,15 +1,15 @@
 // @ts-check
 // Draws the latest snapshot. Inputs are never touched, so a refresh can't
 // overwrite what is being typed.
-import { renderDeltas, renderTasks } from "./tasks.js"
+import { renderDeltas, renderSegments } from "./segments.js"
 
 /** @typedef {import("../src/state.ts").State} State */
 /** @typedef {import("../src/dashboard/api.ts").Snapshot} Snapshot */
-/** @typedef {import("./tasks.js").Run} Run */
+/** @typedef {import("./segments.js").Run} Run */
 
 /** @type {State | null} */
 let state = null
-let drawnTasks = ""
+let drawnSegments = ""
 
 /** @param {string} id @param {string} text */
 function set(id, text) {
@@ -47,10 +47,11 @@ function runInfo(current) {
  * @param {State} current
  */
 function renderSplitButtons(current) {
-  const { tasks, splitFrom, run } = current
+  const { segments, splitFrom, run } = current
   const timing = splitFrom !== null
-  const open = tasks.some((task) => !task.done)
-  const begun = run.started !== null || tasks.some((task) => task.done || task.ms > 0)
+  const open = segments.some((segment) => !segment.done)
+  const begun =
+    run.started !== null || segments.some((segment) => segment.done || segment.ms > 0)
   const start = window.Session.$("split-start")
   start.textContent = timing
     ? "Timing…"
@@ -79,7 +80,7 @@ function renderClock() {
   set("now-timer", timer ? timer.label : "No timer running")
   set("clock", timer ? formatClock(left) : "--:--")
   $("bar").style.width = timer ? `${(1 - left / timer.durationMs) * 100}%` : "0%"
-  if (state) renderDeltas($("tasks"), state)
+  if (state) renderDeltas($("segments"), state)
 }
 
 /**
@@ -88,7 +89,7 @@ function renderClock() {
  */
 export function show(snapshot, run) {
   state = snapshot.state
-  const { title, goal, tasks, music, alerts } = state
+  const { title, goal, segments, music, alerts } = state
   set("now-title", title)
   set("now-goal", goal || "(no goal yet)")
   set("now-music", music || "(hidden)")
@@ -96,11 +97,11 @@ export function show(snapshot, run) {
   set("status", snapshot.status)
   disable("#timer-stop", !state.timer)
 
-  // Redraw only on change, so a refresh doesn't steal focus from a task button.
-  const key = JSON.stringify([tasks, state.run.comparison])
-  if (key !== drawnTasks) {
-    drawnTasks = key
-    renderTasks(window.Session.$("tasks"), tasks, run)
+  // Redraw only on change, so a refresh doesn't steal focus from a segment button.
+  const key = JSON.stringify([segments, state.run.comparison])
+  if (key !== drawnSegments) {
+    drawnSegments = key
+    renderSegments(window.Session.$("segments"), segments, run)
   }
   renderRun(snapshot)
   renderSplitButtons(state)

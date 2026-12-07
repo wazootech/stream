@@ -10,7 +10,7 @@ import { defaultState, loadState, saveState, UsageError } from "../state.ts"
 import type { State } from "../state.ts"
 import { readSplits } from "./file.ts"
 import { idFromFileName } from "./id.ts"
-import { loadPlan, loadTasks, runArgv } from "./session.ts"
+import { loadPlan, loadSegments, runArgv } from "./session.ts"
 
 const SEC = 1000
 const at = (state: State, seconds: number, ...argv: string[]) =>
@@ -24,20 +24,20 @@ function tempDir(t: TestContext): string {
 
 /** A loaded three-split route with no splits file yet. */
 function route(dir: string, names = ["5-1", "5-2", "5-Castle"]): State {
-  const raw = JSON.stringify({ goal: "Beat World 5", tasks: names })
+  const raw = JSON.stringify({ goal: "Beat World 5", segments: names })
   return loadPlan(defaultState(), raw, "nsmb.json", dir).state
 }
 
 const save = (state: State, dir: string) => runArgv(state, ["splits", "save"], dir)
 
-/** Runs the route: starts at 0, then checks off task `n` at each `[n, seconds]`. */
+/** Runs the route: starts at 0, then checks off segment `n` at each `[n, seconds]`. */
 function attempt(state: State, splits: [number, number][], resetAt?: number): State {
   let next = at(state, 0, "task", "start")
   for (const [n, seconds] of splits) next = at(next, seconds, "task", "done", String(n))
   return resetAt === undefined ? next : at(next, resetAt, "reset")
 }
 
-test("an attempt starts at the first task start and finishes at the last task", (t) => {
+test("an attempt starts at the first task start and finishes at the last segment", (t) => {
   const dir = tempDir(t)
   let state = route(dir)
   assert.equal(state.run.id, "nsmb")
@@ -88,7 +88,7 @@ test("a reset run saves its golds and history but never the PB", (t) => {
   assert.deepEqual(state.run.pending?.golds, [0])
   assert.equal(state.run.pending?.pb, false)
   assert.equal(state.run.pending?.ms, null)
-  assert.deepEqual(state.tasks, [], "reset still clears the session")
+  assert.deepEqual(state.segments, [], "reset still clears the session")
 
   save(state, dir)
   const file = readSplits(dir, "nsmb")
@@ -148,14 +148,14 @@ test("only a finished run faster than the PB replaces it", (t) => {
   assert.equal(file?.attempts.length, 3)
 })
 
-test("an out-of-order check skips the open tasks, and the time goes on", (t) => {
+test("an out-of-order check skips the open segments, and the time goes on", (t) => {
   const dir = tempDir(t)
   const state = attempt(route(dir), [
     [1, 100],
     [3, 400],
   ])
   assert.deepEqual(
-    state.tasks.map((task) => [task.done, task.skipped]),
+    state.segments.map((segment) => [segment.done, segment.skipped]),
     [
       [true, undefined],
       [true, true],
@@ -194,7 +194,7 @@ test("undo on the last split gives it back the running segment's time", (t) => {
   state = at(state, 130, "task", "undo", "1")
   state = at(state, 150, "task", "done", "1")
   assert.deepEqual(
-    state.tasks.map((task) => task.ms),
+    state.segments.map((segment) => segment.ms),
     [150_000, 0, 0],
   )
 })
@@ -227,7 +227,7 @@ test("a waiting attempt blocks the next one and survives a restart", (t) => {
   const state = attempt(route(dir), [[1, 100]], 120)
   const reloaded = loadPlan(
     state,
-    JSON.stringify({ goal: "g", tasks: ["a"] }),
+    JSON.stringify({ goal: "g", segments: ["a"] }),
     "x",
     dir,
   )
@@ -239,19 +239,23 @@ test("a waiting attempt blocks the next one and survives a restart", (t) => {
   assert.equal(loadState(dir).run.pending?.id, "nsmb")
 })
 
-test("loading a plan or task list mid-run ends the attempt as a reset", (t) => {
+test("loading a plan or segment list mid-run ends the attempt as a reset", (t) => {
   const dir = tempDir(t)
   const running = attempt(route(dir), [[1, 100]])
-  const plan = applyPlan(running, { goal: "next", tasks: ["a"], id: "next" }, 150_000)
+  const plan = applyPlan(
+    running,
+    { goal: "next", segments: ["a"], id: "next" },
+    150_000,
+  )
   assert.deepEqual(plan.state.run.pending?.splits, [100_000])
   assert.equal(plan.state.run.pending?.id, "nsmb")
   assert.equal(plan.state.run.id, "next")
-  const tasks = loadTasks(running, '["a", "b"]', "other.json", dir)
-  assert.equal(tasks.state.run.pending?.ms, null)
-  assert.equal(tasks.state.run.id, "other")
+  const segments = loadSegments(running, '["a", "b"]', "other.json", dir)
+  assert.equal(segments.state.run.pending?.ms, null)
+  assert.equal(segments.state.run.id, "other")
 })
 
-test("tasks typed by hand have no splits file, so no attempt", () => {
+test("segments typed by hand have no splits file, so no attempt", () => {
   let state = at(defaultState(), 0, "task", "add", "one")
   state = at(state, 0, "task", "start")
   state = at(state, 10, "task", "done", "1")

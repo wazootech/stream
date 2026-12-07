@@ -51,7 +51,7 @@ test("state and status are readable without writing anything", async (t) => {
   assert.equal(readFileSync(statePaths(stateDir).json, "utf8"), before)
 })
 
-test("a task button refuses to act on a renumbered list", async (t) => {
+test("a segment button refuses to act on a renumbered list", async (t) => {
   const { command, stateDir } = await startDashboard(t)
   await command({ argv: ["task", "add", "first"] })
   await command({ argv: ["task", "add", "second"] })
@@ -60,7 +60,7 @@ test("a task button refuses to act on a renumbered list", async (t) => {
   assert.equal((await command(rm)).status, 200)
   assert.equal((await command(rm)).status, 409)
   assert.deepEqual(
-    loadState(stateDir).tasks.map((task) => task.text),
+    loadState(stateDir).segments.map((segment) => segment.name),
     ["second"],
   )
 })
@@ -106,11 +106,11 @@ test("a posted plan loads, and a bad one is refused without saving", async (t) =
       headers: { origin, "content-type": "application/json" },
       body,
     })
-  const ok = await post(JSON.stringify({ goal: "Plan goal", tasks: ["a", "b"] }))
+  const ok = await post(JSON.stringify({ goal: "Plan goal", segments: ["a", "b"] }))
   assert.equal(ok.status, 200, ok.text)
   assert.equal(JSON.parse(ok.text).message, "Loaded plan: Plan goal (2 tasks)")
   assert.deepEqual(
-    loadState(stateDir).tasks.map((task) => task.text),
+    loadState(stateDir).segments.map((segment) => segment.name),
     ["a", "b"],
   )
 
@@ -122,12 +122,12 @@ test("a posted plan loads, and a bad one is refused without saving", async (t) =
   assert.equal((await post("{}", "http://evil.example")).status, 403)
 })
 
-test("posted tasks replace the list and leave the goal alone", async (t) => {
+test("posted segments replace the list and leave the goal alone", async (t) => {
   const { send, host, command, stateDir } = await startDashboard(t)
   await command({ argv: ["goal", "Stay"] })
   const reply = await send({
     method: "POST",
-    path: "/api/tasks",
+    path: "/api/segments",
     headers: { origin: `http://${host}`, "content-type": "application/json" },
     body: '["x", "y"]',
   })
@@ -136,7 +136,7 @@ test("posted tasks replace the list and leave the goal alone", async (t) => {
   const state = loadState(stateDir)
   assert.equal(state.goal, "Stay")
   assert.deepEqual(
-    state.tasks.map((task) => task.text),
+    state.segments.map((segment) => segment.name),
     ["x", "y"],
   )
 })
@@ -147,7 +147,7 @@ test("a run's attempt is saved only on confirm, to the loaded plan's file", asyn
     method: "POST",
     path: "/api/plan?name=" + encodeURIComponent("../World 5.json"),
     headers: { origin: `http://${host}`, "content-type": "application/json" },
-    body: JSON.stringify({ goal: "g", tasks: [{ name: "5-1" }] }),
+    body: JSON.stringify({ goal: "g", segments: [{ name: "5-1" }] }),
   })
   assert.equal(JSON.parse(plan.text).state.run.id, "World-5")
   await command({ argv: ["task", "start"] })

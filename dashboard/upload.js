@@ -30,14 +30,15 @@ const field = (body, key) =>
 /** @type {Record<string, (body: unknown) => string>} */
 const SUMMARIES = {
   plan: (body) =>
-    `${String(field(body, "goal") ?? "(no goal)")}: ${count(field(body, "tasks"))} tasks`,
-  tasks: (body) => `${count(Array.isArray(body) ? body : field(body, "tasks"))} tasks`,
+    `${String(field(body, "goal") ?? "(no goal)")}: ${count(field(body, "segments"))} tasks`,
+  segments: (body) =>
+    `${count(Array.isArray(body) ? body : field(body, "segments"))} tasks`,
 }
 
 /**
  * Wires the picker whose element ids start with `prefix`: -file, -summary,
  * -actions, -cancel, and -load.
- * @param {"plan" | "tasks"} prefix
+ * @param {"plan" | "segments"} prefix
  * @param {(text: string, name: string) => Promise<boolean>} load Sends the text
  *   and file name; true on success.
  */

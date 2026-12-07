@@ -9,22 +9,22 @@
   const NONE = { delta: "", kind: "", gold: false }
 
   /** @param {State} state */
-  const currentIndex = (state) => state.tasks.findIndex((task) => !task.done)
+  const currentIndex = (state) => state.segments.findIndex((segment) => !segment.done)
 
   /** @type {Window["Compare"]["spent"]} */
   function spent(state, index, now = Date.now()) {
     const from = state.splitFrom
     const running = typeof from === "number" && index === currentIndex(state)
-    return (state.tasks[index]?.ms ?? 0) + (running ? Math.max(0, now - from) : 0)
+    return (state.segments[index]?.ms ?? 0) + (running ? Math.max(0, now - from) : 0)
   }
 
   /** @type {Window["Compare"]["comparison"]} */
   function comparison(state) {
-    const segments = state.run?.comparison ?? null
+    const times = state.run?.comparison ?? null
     const same =
-      segments?.length === state.tasks.length &&
-      segments.every((segment, i) => segment.name === state.tasks[i].text)
-    return same ? segments : null
+      times?.length === state.segments.length &&
+      times.every((time, i) => time.name === state.segments[i].name)
+    return same ? times : null
   }
 
   /** @type {Window["Compare"]["mismatch"]} */
@@ -49,35 +49,35 @@
   }
 
   /**
-   * Cumulative time at each task, and at the last split before each one.
+   * Cumulative time at each segment, and at the last split before each one.
    * @param {State} state
    * @param {number} now
    */
   function cumulative(state, now) {
     let sum = 0
     let lastSplit = 0
-    return state.tasks.map((task, i) => {
+    return state.segments.map((segment, i) => {
       const before = lastSplit
       sum += spent(state, i, now)
-      if (task.done && !task.skipped) lastSplit = sum
+      if (segment.done && !segment.skipped) lastSplit = sum
       return { at: sum, before }
     })
   }
 
   /**
-   * What to show next to a task. A finished split shows its delta against the PB and
+   * What to show next to a segment. A finished split shows its delta against the PB and
    * whether it is a gold; the running split shows one only once behind PB pace.
    * @type {Window["Compare"]["info"]}
    */
   function info(state, index, now = Date.now()) {
-    const segments = comparison(state)
-    const task = state.tasks[index]
-    if (!segments || !task || task.skipped) return NONE
+    const times = comparison(state)
+    const segment = state.segments[index]
+    if (!times || !segment || segment.skipped) return NONE
     const { at, before } = cumulative(state, now)[index]
-    const { pb, best } = segments[index]
+    const { pb, best } = times[index]
     if (at === 0) return NONE
     const delta = pb === null ? null : at - pb
-    if (task.done) {
+    if (segment.done) {
       return {
         delta: delta === null ? "" : formatDelta(delta),
         kind: delta === null ? "" : delta > 0 ? "behind" : "ahead",
@@ -91,9 +91,9 @@
 
   /** @type {Window["Compare"]["sumOfBest"]} */
   function sumOfBest(state) {
-    const segments = comparison(state)
-    if (!segments?.length || segments.some((s) => s.best === null)) return null
-    return segments.reduce((sum, s) => sum + (s.best ?? 0), 0)
+    const times = comparison(state)
+    if (!times?.length || times.some((s) => s.best === null)) return null
+    return times.reduce((sum, s) => sum + (s.best ?? 0), 0)
   }
 
   window.Compare = {

@@ -35,8 +35,11 @@ test("a local layout file overrides the default one", (t) => {
 
   writeFileSync(join(dir, "dashboard", "layout.json"), '{"sections":["timer"]}')
   assert.match(readAsset("/layout.json", dir)!.body.toString(), /timer/)
-  writeFileSync(join(dir, "dashboard", "layout.local.json"), '{"sections":["tasks"]}')
+  writeFileSync(
+    join(dir, "dashboard", "layout.local.json"),
+    '{"sections":["segments"]}',
+  )
   const local = readAsset("/layout.json", dir)!
-  assert.match(local.body.toString(), /tasks/)
+  assert.match(local.body.toString(), /segments/)
   assert.match(local.type, /application\/json/)
 })

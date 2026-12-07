@@ -9,12 +9,12 @@ const ROUTE = ["5-1", "5-2"]
 
 async function loadPlan(
   page: Page,
-  tasks: unknown[] = ROUTE.map((name) => ({ name })),
+  segments: unknown[] = ROUTE.map((name) => ({ name })),
 ) {
   await page.locator("#plan-file").setInputFiles({
     name: "nsmb.json",
     mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify({ goal: "Beat World 5", tasks })),
+    buffer: Buffer.from(JSON.stringify({ goal: "Beat World 5", segments })),
   })
   await page.getByRole("button", { name: "Confirm load plan" }).click()
   await expect(page.locator("#plan-actions")).toBeHidden()
@@ -88,7 +88,7 @@ test("loading a plan mid-run warns, then asks to save the attempt", async ({
   await page.locator("#plan-file").setInputFiles({
     name: "other.json",
     mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify({ goal: "Other", tasks: ["a"] })),
+    buffer: Buffer.from(JSON.stringify({ goal: "Other", segments: ["a"] })),
   })
   await expect(page.locator("#plan-summary")).toHaveText(/ends the running attempt/)
   await page.getByRole("button", { name: "Confirm load plan" }).click()
@@ -122,7 +122,7 @@ test("splits show deltas against the PB, golds, and live time behind", async ({
   const second = hud.locator("#splits li").nth(1).locator(".delta")
   await expect(second).toHaveClass("delta ahead gold")
   await expect(second).toHaveText(/^-59:5\d$/)
-  await expect(page.locator("#tasks .delta").nth(1)).toHaveClass("delta ahead gold")
+  await expect(page.locator("#segments .delta").nth(1)).toHaveClass("delta ahead gold")
   await expect(page.locator("#attempt-text")).toHaveText(/New golds: 5-2\. New PB\.$/)
 })
 
@@ -136,5 +136,5 @@ test("a splits file for another route warns and compares nothing", async ({
   await expect(page.locator("#run-info")).toHaveClass(/error/)
   await page.getByRole("button", { name: "Start splits" }).click()
   await page.getByRole("button", { name: "5-1", exact: true }).click()
-  await expect(page.locator("#tasks .delta").first()).toHaveText("")
+  await expect(page.locator("#segments .delta").first()).toHaveText("")
 })

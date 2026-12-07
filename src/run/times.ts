@@ -1,20 +1,20 @@
-import type { Task } from "../state.ts"
+import type { Segment } from "../state.ts"
 import type { Outcome, SegmentTimes } from "./types.ts"
 
-/** A task checked off in the run, as opposed to open or skipped. */
-const split = (task: Task) => task.done && !task.skipped
+/** A segment checked off in the run, as opposed to open or skipped. */
+const split = (segment: Segment) => segment.done && !segment.skipped
 
 /**
- * Cumulative split times for the tasks reached, up to the last one checked off.
- * A task's split is the time on every task up to it, so a skip's time goes to the
- * next split. Open or skipped tasks before the last split are null.
+ * Cumulative split times for the segments reached, up to the last one checked off.
+ * A segment's split is the time on every segment up to it, so a skip's time goes to the
+ * next split. Open or skipped segments before the last split are null.
  */
-export function attemptSplits(tasks: Task[]): (number | null)[] {
-  const reached = tasks.findLastIndex(split) + 1
+export function attemptSplits(segments: Segment[]): (number | null)[] {
+  const reached = segments.findLastIndex(split) + 1
   let sum = 0
-  return tasks.slice(0, reached).map((task) => {
-    sum += task.ms
-    return split(task) ? sum : null
+  return segments.slice(0, reached).map((segment) => {
+    sum += segment.ms
+    return split(segment) ? sum : null
   })
 }
 
@@ -32,7 +32,7 @@ export function segmentTimes(splits: (number | null)[]): (number | null)[] {
   })
 }
 
-/** Whether the segments are the same route as these task names, by position. */
+/** Whether the segments are the same route as these segment names, by position. */
 export function sameRoute(segments: { name: string }[], names: string[]): boolean {
   return (
     segments.length === names.length && segments.every((s, i) => s.name === names[i])

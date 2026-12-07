@@ -17,31 +17,31 @@ import {
 const NOW = 1_700_000_000_000
 const run = (argv: string[], state = defaultState()) => applyCommand(state, argv, NOW)
 
-test("tasks: add, complete, reopen, remove, clear", () => {
+test("segments: add, complete, reopen, remove, clear", () => {
   let { state } = run(["task", "add", "ship", "the", "HUD"])
   ;({ state } = run(["task", "add", "write docs"], state))
   assert.deepEqual(
-    state.tasks.map((t) => t.text),
+    state.segments.map((t) => t.name),
     ["ship the HUD", "write docs"],
   )
 
   ;({ state } = run(["task", "done", "1"], state))
-  assert.equal(state.tasks[0].done, true)
+  assert.equal(state.segments[0].done, true)
 
   ;({ state } = run(["task", "undo", "1"], state))
-  assert.equal(state.tasks[0].done, false)
+  assert.equal(state.segments[0].done, false)
 
   ;({ state } = run(["task", "rm", "1"], state))
   assert.deepEqual(
-    state.tasks.map((t) => t.text),
+    state.segments.map((t) => t.name),
     ["write docs"],
   )
 
   ;({ state } = run(["task", "clear"], state))
-  assert.deepEqual(state.tasks, [])
+  assert.deepEqual(state.segments, [])
 })
 
-test("tasks: bad indexes are usage errors, not crashes", () => {
+test("segments: bad indexes are usage errors, not crashes", () => {
   assert.throws(() => run(["task", "done", "1"]), UsageError)
   const { state } = run(["task", "add", "x"])
   assert.throws(() => run(["task", "done", "2"], state), UsageError)

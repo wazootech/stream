@@ -98,8 +98,8 @@ npm run session -- status
 To skip typing the goal and tasks live, write a session plan ahead of time and load it.
 Plans are JSON files in [`sessions/`](sessions/), checked against
 [`session.schema.json`](sessions/session.schema.json), so editors autocomplete them. A
-plan sets the goal, the tasks, and optionally the title and a countdown. Loading resets
-the session first.
+plan sets the goal, the tasks (the `"segments"` list, LiveSplit's word), and optionally
+the title and a countdown. Loading resets the session first.
 
 ```sh
 npm run session -- load sessions/public-test.json
@@ -109,12 +109,13 @@ The dashboard's **Session state** section does the same: pick the file, check th
 summary, then **Confirm load plan**.
 
 To swap only the tasks, keeping the goal, title, and timer, load a file holding a JSON
-list such as `["5-1", "5-2", "5-Castle"]`, or any plan file (only its tasks are used):
-run `npm run session -- task load <file>`, or use the file picker in the dashboard's
-**Tasks** section.
+list such as `["5-1", "5-2", "5-Castle"]`, or any plan file (only its `"segments"` are
+used): run `npm run session -- task load <file>`, or use the file picker in the
+dashboard's **Tasks** section.
 
 Each task is its name as text, or an object such as `{ "name": "5-1" }`. Both work in
-plans and task files.
+plans and task files. Files use `"segments"`, not `"tasks"`; an older plan with a
+`"tasks"` key is refused until the key is renamed.
 
 ### Runs, PBs, and golds
 
@@ -159,10 +160,11 @@ on this machine alone and has no password, so any local program can use it. If p
 is busy, run `npm run dashboard -- --port 5000`.
 
 [`dashboard/layout.json`](dashboard/layout.json) lists which sections show, top to
-bottom: `plan`, `timer`, `goal`, `title`, `tasks`, `music`, `chat`, `alerts`, and
-`status`. Leave one out to hide it. To change the layout on your machine only, copy the
-file to `dashboard/layout.local.json` (gitignored) and edit that. Reload the dock to see
-the change. An unknown name shows a warning at the top of the page.
+bottom: `plan`, `timer`, `goal`, `title`, `segments` (the **Tasks** section), `music`,
+`chat`, `alerts`, and `status`. Leave one out to hide it. To change the layout on your
+machine only, copy the file to `dashboard/layout.local.json` (gitignored) and edit that.
+Reload the dock to see the change. An unknown name shows a warning at the top of the
+page.
 
 ## Docs
 

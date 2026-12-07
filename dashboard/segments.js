@@ -1,7 +1,7 @@
 // @ts-check
-// The checklist. Task text goes in through textContent only.
+// The checklist. Segment text goes in through textContent only.
 
-/** @typedef {import("../src/state.ts").Task} Task */
+/** @typedef {import("../src/state.ts").Segment} Segment */
 /** @typedef {import("../src/state.ts").State} State */
 /** @typedef {(argv: string[], expect?: string) => void} Run */
 
@@ -20,22 +20,28 @@ function button(text, className, onClick) {
 }
 
 /**
- * @param {Task} task
- * @param {number} n The task number the CLI uses, starting at 1.
+ * @param {Segment} segment
+ * @param {number} n The segment number the CLI uses, starting at 1.
  * @param {Run} run
  */
-function row(task, n, run) {
+function row(segment, n, run) {
   const li = document.createElement("li")
-  li.className = task.skipped ? "done skipped" : task.done ? "done" : ""
-  const verb = task.done ? "undo" : "done"
-  const toggle = button(task.text, "toggle", () =>
-    run(["task", verb, String(n)], task.text),
+  li.className = segment.skipped ? "done skipped" : segment.done ? "done" : ""
+  const verb = segment.done ? "undo" : "done"
+  const toggle = button(segment.name, "toggle", () =>
+    run(["task", verb, String(n)], segment.name),
   )
-  toggle.title = task.skipped ? "Skipped. Reopen" : task.done ? "Reopen" : "Mark done"
+  toggle.title = segment.skipped
+    ? "Skipped. Reopen"
+    : segment.done
+      ? "Reopen"
+      : "Mark done"
   const delta = document.createElement("span")
   delta.className = "delta"
   delta.dataset.index = String(n - 1)
-  const remove = button("x", "remove", () => run(["task", "rm", String(n)], task.text))
+  const remove = button("x", "remove", () =>
+    run(["task", "rm", String(n)], segment.name),
+  )
   remove.setAttribute("aria-label", `Remove task ${n}`)
   li.append(toggle, delta, remove)
   return li
@@ -56,16 +62,16 @@ export function renderDeltas(list, state) {
 
 /**
  * @param {HTMLElement} list
- * @param {Task[]} tasks
+ * @param {Segment[]} segments
  * @param {Run} run
  */
-export function renderTasks(list, tasks, run) {
-  if (tasks.length === 0) {
+export function renderSegments(list, segments, run) {
+  if (segments.length === 0) {
     const li = document.createElement("li")
     li.className = "empty"
     li.textContent = "No tasks yet."
     list.replaceChildren(li)
     return
   }
-  list.replaceChildren(...tasks.map((task, i) => row(task, i + 1, run)))
+  list.replaceChildren(...segments.map((segment, i) => row(segment, i + 1, run)))
 }

@@ -15,7 +15,7 @@ export interface SplitsAttempt {
   pauseMs: number
 }
 
-/** One split of the route, matched to a task by position. */
+/** One split of the route, matched to a segment by position. */
 export interface SplitsSegment {
   name: string
   /** Cumulative split time in the PB run, or null when it has none. */
@@ -43,7 +43,7 @@ export interface Outcome {
   golds: number[]
   /** Whether the attempt finished faster than the PB, or there was none. */
   pb: boolean
-  /** The tasks no longer match the splits file's segment names. */
+  /** The segments no longer match the splits file's segment names. */
   mismatch: boolean
 }
 
@@ -56,14 +56,14 @@ export interface PendingAttempt extends Outcome {
   ended: number
   ms: number | null
   pauseMs: number
-  /** The task names the attempt ran, in order. */
+  /** The segment names the attempt ran, in order. */
   names: string[]
-  /** Cumulative split time per task reached; null marks a skipped task. */
+  /** Cumulative split time per segment reached; null marks a skipped segment. */
   splits: (number | null)[]
 }
 
 export interface RunState {
-  /** The splits file name for the loaded plan or task list; null for typed tasks. */
+  /** The splits file name for the loaded plan or segment list; null for typed segments. */
   id: string | null
   /** When the running attempt began, at the first `task start`; null between them. */
   started: number | null
