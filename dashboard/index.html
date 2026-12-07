@@ -109,8 +109,12 @@
         <p class="hint" id="run-info" hidden></p>
         <ul class="tasks" id="tasks"></ul>
         <div class="pair">
-          <button type="button" data-command="task start">Start splits</button>
-          <button type="button" data-command="task pause">Pause</button>
+          <button type="button" id="split-start" data-command="task start">
+            Start splits
+          </button>
+          <button type="button" id="split-pause" data-command="task pause">
+            Pause
+          </button>
         </div>
         <form class="row" data-command="task add">
           <input type="text" required placeholder="New task" aria-label="Task" />

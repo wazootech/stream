@@ -41,6 +41,26 @@ function runInfo(current) {
   return notes.filter(Boolean).join(" · ")
 }
 
+/**
+ * Names the start button after what it would do, like LiveSplit's Start and
+ * Resume, and turns off whichever button has nothing to do.
+ * @param {State} current
+ */
+function renderSplitButtons(current) {
+  const { tasks, splitFrom, run } = current
+  const timing = splitFrom !== null
+  const open = tasks.some((task) => !task.done)
+  const begun = run.started !== null || tasks.some((task) => task.done || task.ms > 0)
+  const start = window.Session.$("split-start")
+  start.textContent = timing
+    ? "Timing…"
+    : begun && open
+      ? "Resume splits"
+      : "Start splits"
+  disable("#split-start", timing || !open || run.pending !== null)
+  disable("#split-pause", !timing)
+}
+
 /** @param {Snapshot} snapshot */
 function renderRun(snapshot) {
   const info = window.Session.$("run-info")
@@ -83,6 +103,7 @@ export function show(snapshot, run) {
     renderTasks(window.Session.$("tasks"), tasks, run)
   }
   renderRun(snapshot)
+  renderSplitButtons(state)
   renderClock()
 }
 
