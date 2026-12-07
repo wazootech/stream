@@ -18,8 +18,10 @@ test("tasks are added, split, paused, reopened, and removed", async ({ stream })
   const page = stream.dashboard
   await send(page, "task add", "first")
   await send(page, "task add", "second")
+  await expect(page.getByRole("button", { name: "Pause" })).toBeDisabled()
   await page.getByRole("button", { name: "Start splits" }).click()
   await expect.poll(() => stream.state().splitFrom).not.toBeNull()
+  await expect(page.getByRole("button", { name: "Timing…" })).toBeDisabled()
 
   const first = page.getByRole("button", { name: "first", exact: true })
   await first.click()
@@ -28,6 +30,7 @@ test("tasks are added, split, paused, reopened, and removed", async ({ stream })
 
   await page.getByRole("button", { name: "Pause" }).click()
   await expect.poll(() => stream.state().splitFrom).toBeNull()
+  await expect(page.getByRole("button", { name: "Resume splits" })).toBeEnabled()
 
   await first.click()
   await expect(page.locator("#tasks li.done")).toHaveCount(0)
