@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util"
 import { createDashboardServer, listenLocal } from "./dashboard/server.ts"
 
-const DEFAULT_PORT = "4747"
+const DEFAULT_PORT = "4757"
 
 const { values } = parseArgs({
   options: { port: { type: "string", default: DEFAULT_PORT } },
