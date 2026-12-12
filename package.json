@@ -18,16 +18,13 @@
     "e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "oxlint --deny-warnings"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@playwright/test": "1.65.2",
     "@types/node": "^26.0.0",
-    "eslint": "^10.15.0",
-    "globals": "^17.14.0",
+    "oxlint": "1.97.0",
     "prettier": "^3.10.1",
-    "typescript": "^5.9.0",
-    "typescript-eslint": "^8.74.0"
+    "typescript": "^7.0.0"
   }
 }
