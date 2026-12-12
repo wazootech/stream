@@ -189,7 +189,7 @@ page.
 
 ```sh
 npm run format:check  # prettier
-npm run lint          # eslint
+npm run lint          # oxlint
 npm run check         # tsc: type-checks src/ and the overlay scripts
 npm test               # node:test
 npm run e2e            # Playwright: the dashboard and overlays in a real browser
