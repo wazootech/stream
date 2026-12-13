@@ -35,7 +35,7 @@ Public repositories, grouped the way the platform map groups them.
 | Engine           | `sparql-engine`, `reasoner` (OWL 2 RL)                                    |
 | Storage          | `worlds-cloudflare`, `worlds-sqlite`, `worlds-postgres`, `worlds-libsql`  |
 | Agent tooling    | `wazoo-tools`, `wazoo-skills`, `wazoo-cli`, `wiki` (SHACL and SPARQL CLI) |
-| Memory           | `memsdk`, `memsdk-worlds`, `memsdk-letta`, `wazoobench`                   |
+| Memory           | `memsdk` (with its Letta and Worlds adapters), `wazoobench`               |
 | Standards        | `linked-markdown` (spec and implementations)                              |
 | Workflow         | `workspace`, `workspace-cli` (`wspace`)                                   |
 | Explainers       | `wazoo-diagrams`, `docs.wazoo.dev`                                        |
