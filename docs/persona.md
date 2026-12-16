@@ -54,8 +54,8 @@ The hardware list is the `!setup` reply in [`chat-commands.md`](chat-commands.md
 
 - Never show `.env` files, tokens, provider keys, or a secrets manager. Close those
   windows before going live.
-- Keep private repositories and alpha customer details off screen. If you are
-  unsure whether a repo is public, check it first.
+- Keep private repositories and alpha customer details off screen. If you are unsure
+  whether a repo is public, check it first.
 - A leaked credential gets revoked and rotated, not just cut from the VOD.
 
 ## Sources
