@@ -40,7 +40,7 @@ Public repositories, grouped the way the platform map groups them.
 | Workflow         | `workspace`, `workspace-cli` (`wspace`)                                   |
 | Explainers       | `wazoo-diagrams`, `docs.wazoo.dev`                                        |
 
-The console is in private beta. The map of everything is
+The console is in alpha. The map of everything is
 [`wazootech/wazootech`](https://github.com/wazootech/wazootech).
 
 ## Look and setup
@@ -54,7 +54,7 @@ The hardware list is the `!setup` reply in [`chat-commands.md`](chat-commands.md
 
 - Never show `.env` files, tokens, provider keys, or a secrets manager. Close those
   windows before going live.
-- Keep private repositories and private-beta customer details off screen. If you are
+- Keep private repositories and alpha customer details off screen. If you are
   unsure whether a repo is public, check it first.
 - A leaked credential gets revoked and rotated, not just cut from the VOD.
 
