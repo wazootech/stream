@@ -21,9 +21,9 @@
     "lint": "oxlint --deny-warnings"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.1",
     "@types/node": "^26.0.0",
-    "oxlint": "1.97.0",
+    "oxlint": "1.98.0",
     "prettier": "^3.10.1",
     "typescript": "^7.0.0"
   }
