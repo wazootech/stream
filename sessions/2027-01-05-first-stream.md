@@ -39,10 +39,16 @@ If you run out of things to say, open [`when-stuck.md`](../docs/when-stuck.md).
 
 ## Rehearse
 
-1. Do the [public test stream](https://github.com/wazootech/stream/issues/58) before
-   January 5. Live chat and alerts have not been tested yet.
-2. Load the plan above and talk through the first ten minutes. No need to go live.
-3. Clear it with `npm run session -- reset`.
+The public test stream already went well, so rehearse off air: press **Start
+Recording**, not **Start Streaming**.
+
+1. Load the plan above, start on **Starting Soon**, then switch to **Main**.
+2. Say hello and the goal out loud, then do the Computer demo in Discord.
+3. Open Computer issue #18 and talk through how you would start. Don't solve it.
+4. Practise one switch to a backup idea, one **Break**, and the recap.
+5. Watch two minutes of the recording. Check your voice, that the text is readable, and
+   that nothing private shows.
+6. Clear everything with `npm run session -- reset`.
 
 ## Before going live
 
