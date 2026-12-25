@@ -22,6 +22,25 @@ npm run session -- load sessions/2027-01-05-first-stream.json
 
 [task]: https://github.com/wazootech/computer/issues/18
 
+## Once you are live
+
+Post these yourself, after you see the stream playing on YouTube. Nothing posts them for
+you, so running late is fine.
+
+**X:**
+
+```text
+We're live, working on Computer. Come chat: https://wazoo.dev/live
+```
+
+**Discord:**
+
+```text
+We're live: https://wazoo.dev/live
+
+Voice chat starts here at 7:30 PM PT.
+```
+
 ## If it gets boring
 
 Switch whenever you like. Say why, and move on.
@@ -43,16 +62,18 @@ The public test stream already went well, so rehearse off air: press **Start
 Recording**, not **Start Streaming**.
 
 1. Load the plan above, start on **Starting Soon**, then switch to **Main**.
-2. Say hello and the goal out loud, then do the Computer demo in Discord.
-3. Open Computer issue #18 and talk through how you would start. Don't solve it.
-4. Practise one switch to a backup idea, one **Break**, and the recap.
-5. Watch two minutes of the recording. Check your voice, that the text is readable, and
+2. Find the two "We're live" posts above and practise copying them. Don't send them.
+3. Say hello and the goal out loud, then do the Computer demo in Discord.
+4. Open Computer issue #18 and talk through how you would start. Don't solve it.
+5. Practise one switch to a backup idea, one **Break**, and the recap.
+6. Watch two minutes of the recording. Check your voice, that the text is readable, and
    that nothing private shows.
-6. Clear everything with `npm run session -- reset`.
+7. Clear everything with `npm run session -- reset`.
 
 ## Before going live
 
 - [ ] Follow the [go-live checklist](../docs/go-live-checklist.md).
 - [ ] Open the Computer repository, its issue #18, and Discord.
 - [ ] Check that Computer answers in Discord.
+- [ ] Open X and the Discord announcements channel, ready for the "We're live" posts.
 - [ ] Close anything with keys or `.env` files in it.
