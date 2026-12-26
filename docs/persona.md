@@ -31,10 +31,9 @@ Public repositories, grouped the way the platform map groups them.
 | Area             | Repos                                                                   |
 | ---------------- | ----------------------------------------------------------------------- |
 | Platform         | `wazoo-api` (control plane), `worlds-api` (data plane), `wazoo-console` |
-| SDKs and clients | `worlds-sdk-ts`, `worlds-client-ts`, `wazoo-client-ts`, `worlds-kit`    |
+| SDKs and clients | `worlds-sdk-ts`, `worlds-kit`                                           |
 | Engine           | `sparql-engine`, `reasoner` (OWL 2 RL)                                  |
-| Storage          | `worlds-cloudflare`, `worlds-sqlite`                                    |
-| Agent tooling    | `wazoo-tools`, `wazoo-cli`, `wiki` (SHACL and SPARQL CLI)               |
+| Agent tooling    | `wazoo-cli`, `wiki` (SHACL and SPARQL CLI)                              |
 | Memory           | `memsdk` (with its Letta and Worlds adapters), `wazoobench`             |
 | Standards        | `linked-markdown` (spec and implementations)                            |
 | Workflow         | `workspace`, `workspace-cli` (`wspace`)                                 |
