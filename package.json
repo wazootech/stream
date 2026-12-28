@@ -23,7 +23,7 @@
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "@types/node": "^26.0.0",
-    "oxlint": "1.98.0",
+    "oxlint": "1.99.0",
     "prettier": "^3.10.1",
     "typescript": "^7.0.0"
   }
