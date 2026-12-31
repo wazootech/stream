@@ -28,17 +28,16 @@ Made on 2026-11-25:
 
 Public repositories, grouped the way the platform map groups them.
 
-| Area             | Repos                                                                     |
-| ---------------- | ------------------------------------------------------------------------- |
-| Platform         | `wazoo-api` (control plane), `worlds-api` (data plane), `wazoo-console`   |
-| SDKs and clients | `worlds-sdk-ts`, `worlds-client-ts`, `wazoo-client-ts`, `worlds-kit`      |
-| Engine           | `sparql-engine`, `reasoner` (OWL 2 RL)                                    |
-| Storage          | `worlds-cloudflare`, `worlds-sqlite`                                      |
-| Agent tooling    | `wazoo-tools`, `wazoo-skills`, `wazoo-cli`, `wiki` (SHACL and SPARQL CLI) |
-| Memory           | `memsdk` (with its Letta and Worlds adapters), `wazoobench`               |
-| Standards        | `linked-markdown` (spec and implementations)                              |
-| Workflow         | `workspace`, `workspace-cli` (`wspace`)                                   |
-| Explainers       | `wazoo-diagrams`, `docs.wazoo.dev`                                        |
+| Area             | Repos                                                                   |
+| ---------------- | ----------------------------------------------------------------------- |
+| Platform         | `wazoo-api` (control plane), `worlds-api` (data plane), `wazoo-console` |
+| SDKs and clients | `worlds-sdk-ts`, `worlds-kit`                                           |
+| Engine           | `sparql-engine`, `reasoner` (OWL 2 RL)                                  |
+| Agent tooling    | `wazoo-cli`, `wiki` (SHACL and SPARQL CLI)                              |
+| Memory           | `memsdk` (with its Letta and Worlds adapters), `wazoobench`             |
+| Standards        | `linked-markdown` (spec and implementations)                            |
+| Workflow         | `workspace`, `workspace-cli` (`wspace`)                                 |
+| Explainers       | `wazoo-diagrams`, `docs.wazoo.dev`                                      |
 
 The console is in alpha. The map of everything is
 [`wazootech/wazootech`](https://github.com/wazootech/wazootech).

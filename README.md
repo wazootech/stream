@@ -105,6 +105,9 @@ the title and a countdown. Loading resets the session first.
 npm run session -- load sessions/public-test.json
 ```
 
+A real stream also gets an agenda next to its plan, with the same name. The first one is
+[`2027-01-05-first-stream.md`](sessions/2027-01-05-first-stream.md).
+
 The dashboard's **Session state** section does the same: pick the file, check the
 summary, then **Confirm load plan**.
 

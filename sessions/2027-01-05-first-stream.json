@@ -1,0 +1,15 @@
+{
+  "$schema": "./session.schema.json",
+  "title": "Computer, live: replies without an @mention | Wazoo",
+  "goal": "Make Computer answer replies without an @mention",
+  "segments": [
+    "Hello: what Wazoo is, and tonight's goal",
+    "Demo Computer in Discord, and let chat try it",
+    "Computer #18: find where messages are admitted",
+    "Computer #18: write a failing test",
+    "Computer #18: make it pass",
+    "Try it with chat, finished or not",
+    "Recap, then Discord voice chat"
+  ],
+  "timer": { "minutes": 5, "label": "Starting soon" }
+}
